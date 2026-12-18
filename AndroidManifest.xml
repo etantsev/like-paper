@@ -1,19 +1,36 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.tantsev.vivobook" android:versionCode="3" android:versionName="0.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.tantsev.likepaper" android:versionCode="10" android:versionName="1.0.0">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
-  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+  <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35"/>
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
-  <application android:icon="@mipmap/book" android:label="Vivo Book" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
-    <activity android:name=".Main" android:exported="true">
+  <application android:icon="@mipmap/book" android:label="@string/app_name" android:theme="@style/AppTheme" android:allowBackup="false">
+    <receiver android:name=".Boot" android:label="@string/app_name" android:exported="false">
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+    </receiver>
+    <service android:name=".Pair" android:exported="false" android:foregroundServiceType="shortService"/>
+    <activity android:name=".Main" android:label="@string/app_name" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
-    <service android:name=".BookTile" android:exported="true" android:label="Чтение"
+    <activity android:name=".AutoSettings" android:label="@string/auto_title" android:exported="false" android:parentActivityName=".Main"/>
+    <service android:name=".BookTile" android:exported="true" android:label="@string/reading_tile_label"
         android:icon="@drawable/reading" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+    </service>
+    <service android:name=".ProfileTile" android:exported="true" android:label="@string/tile_profile_label"
+        android:icon="@drawable/profile" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
       <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
     </service>
     <service android:name=".Paper" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-controlled non-interactive reading texture over other apps"/>
+    </service>
+    <service android:name=".AutoService" android:exported="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Detect the foreground app to toggle user-configured reading texture profiles"/>
     </service>
   </application>
 </manifest>

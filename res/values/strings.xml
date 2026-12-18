@@ -1,0 +1,172 @@
+<resources>
+    <string name="app_name" translatable="false">like-paper</string>
+
+    <!-- Main screen -->
+    <string name="settings">Settings</string>
+    <string name="back_to_reading">Back to reading</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+    <string name="try_title">Paper texture</string>
+    <string name="try_desc_preview">Choose the grain. For now the texture is only shown on the page below.</string>
+    <string name="try_desc_live">Choose the grain. Changes appear on the whole screen immediately.</string>
+    <string name="next">Next</string>
+    <string name="access_title">Draw over apps</string>
+    <string name="access_desc">To show the texture in your reader and browser, allow like-paper to draw a transparent layer over the screen. It passes touches through.</string>
+    <string name="access_hint1">Select like-paper if a list of apps opens.</string>
+    <string name="access_hint2">Turn on “Draw over other apps”.</string>
+    <string name="access_hint3">Come back here. Access is checked automatically.</string>
+    <string name="access_needed">Access is not granted yet. You can try again or stay in preview.</string>
+    <string name="access_granted_hint">Access already granted. Nothing to change.</string>
+    <string name="open_android_settings">Open Android settings</string>
+    <string name="ready_title">Ready to read</string>
+    <string name="ready_desc_off">Access granted. Turn on the texture for the whole screen. You can switch it off here.</string>
+    <string name="ready_desc_on">Reading is already on. Control the texture from the home screen.</string>
+    <string name="enable_reading">Turn on reading</string>
+    <string name="disable_reading">Turn off reading</string>
+    <string name="ready_skip">Done without turning on</string>
+    <string name="later">Set up later</string>
+    <string name="reading_mode">Reading mode</string>
+    <string name="status_on">● On the whole screen</string>
+    <string name="status_off">○ Preview only</string>
+    <string name="status_needs_access">Set up access</string>
+    <string name="add_reading_tile">Add “Reading” tile to Quick Settings</string>
+    <string name="add_profile_tile">Add “Paper profile” tile to Quick Settings</string>
+    <string name="grain">Grain</string>
+    <string name="chapter">CHAPTER  I</string>
+    <string name="excerpt">The morning was quiet. Through the branches of the old lindens narrow strips of light fell on the open book.</string>
+    <string name="settings_title">Settings</string>
+    <string name="onboarding_again">Run setup again</string>
+    <string name="fail_reading">Could not turn on reading. Check draw-over-apps access.</string>
+    <string name="section_reading">Reading controls</string>
+    <string name="section_background">Background work</string>
+    <string name="section_gray">Grayscale</string>
+    <string name="section_paper">Paper</string>
+    <string name="section_automation">Automation</string>
+    <string name="paper_settings">Customize paper…</string>
+    <string name="timer">Timer</string>
+    <string name="timer_off">Off</string>
+    <string name="timer_minutes">%d min</string>
+    <string name="timer_remaining">Stops in %s</string>
+    <string name="editor_title">Paper · %s</string>
+    <string name="grain_value">Grain · %1$d / %2$d</string>
+    <string name="grain_size">Grain size · %d</string>
+    <string name="warmth">Warmth · %d</string>
+    <string name="tint">Tint intensity · %d</string>
+    <string name="color_hex">Tint color (HEX, e.g. #FFF8E9)</string>
+    <string name="save">Save</string>
+    <string name="reset">Reset</string>
+    <string name="close">Close</string>
+    <string name="color_invalid">Enter a color like #RRGGBB</string>
+    <string name="profile_classic">Classic</string>
+    <string name="profile_kindle">Kindle</string>
+    <string name="profile_book">Book</string>
+    <string name="profile_newspaper">Newspaper</string>
+    <string name="profile_vintage">Vintage</string>
+    <string name="profile_night">Night</string>
+    <string name="profile_custom">Custom</string>
+    <string name="tile_profile_label">Paper profile</string>
+    <string name="reading_tile_label">Reading</string>
+
+    <!-- Setup / settings -->
+    <string name="notifications">Notifications</string>
+    <string name="notifications_on">Allowed · Stop reading from the shade</string>
+    <string name="notifications_off">Off · Not needed for the texture</string>
+    <string name="tile_reading">“Reading” tile</string>
+    <string name="tile_reading_desc">Add to the shade for quick toggling</string>
+    <string name="tile_profile">“Paper profile” tile</string>
+    <string name="tile_profile_desc">Switch profiles from the shade</string>
+    <string name="restore_reading">Resume reading after reboot</string>
+    <string name="autostart">Autostart</string>
+    <string name="battery">Battery</string>
+    <string name="battery_desc">If the texture disappears while reading</string>
+    <string name="battery_title">If the texture disappears</string>
+    <string name="battery_message">In the like-paper app settings, open “Battery” or “Battery usage”. Allow background activity or choose “Unrestricted”. The item names depend on the device.</string>
+    <string name="gray_manual">Enable manually</string>
+    <string name="gray_manual_desc">Android color correction for the whole screen</string>
+    <string name="gray_manual_title">Grayscale</string>
+    <string name="gray_manual_message">In Accessibility, find “Color correction” and choose grayscale if available. You turn this mode on and off manually. It affects the whole screen.</string>
+    <string name="gray_auto">Automatic grayscale</string>
+    <string name="gray_auto_granted">Access granted · Manage access</string>
+    <string name="gray_auto_not_granted">Optional · Configure via Wi-Fi and ADB</string>
+    <string name="gray_auto_toggle">Turn grayscale on together with reading</string>
+    <string name="open">Open</string>
+    <string name="back">Back</string>
+    <string name="autostart_title">Autostart</string>
+    <string name="autostart_message_tail">If the phone settings have an “Autostart” section, allow like-paper to start automatically. Allow background activity in battery settings.
+
+To test, turn on reading, reboot the phone and unlock it. Then check the status here.</string>
+    <string name="autostart_settings">Settings</string>
+    <string name="autostart_about">App info</string>
+    <string name="open_settings_manually">Open phone settings manually</string>
+    <string name="tile_added">Tile added</string>
+    <string name="tile_hint">In the Quick Settings editor, drag “%s” onto the panel</string>
+    <string name="pair_title">Pairing on this phone</string>
+    <string name="pair_message">For automatic grayscale, like-paper will ask once for the system WRITE_SECURE_SETTINGS permission via ADB.
+
+1. Allow notifications. Connect to a trusted Wi-Fi network.
+2. In developer options, turn on wireless debugging and choose pairing by code.
+3. Keep the code window open, expand the like-paper notification and reply with six digits within 2 minutes.
+4. After success, remove the like-paper pairing and turn off debugging. Come back and turn on grayscale.</string>
+    <string name="pair_start">Start</string>
+    <string name="pair_cancel">Cancel</string>
+    <string name="pair_allow_notifications">Allow notifications and try again</string>
+    <string name="gray_title">Automatic grayscale</string>
+    <string name="gray_granted_message">Access is already granted. To revoke, first turn off reading mode. Revoke command for ADB shell:</string>
+    <string name="copy">Copy</string>
+    <string name="developer_options">Developer options</string>
+
+    <!-- Boot status -->
+    <string name="boot_disabled">Restore is off</string>
+    <string name="boot_needs_overlay">Draw-over-apps access required</string>
+    <string name="boot_background_restricted">Android restricts background work</string>
+    <string name="boot_restored">Reading restored after boot</string>
+    <string name="boot_signal_received_pending">Signal received, start not confirmed</string>
+    <string name="boot_signal_received">Boot signal received</string>
+    <string name="boot_signal_missing">Boot signal not received yet</string>
+    <string name="boot_needs_check">Check after reboot</string>
+
+    <!-- Notifications and service -->
+    <string name="reading_channel">Reading mode</string>
+    <string name="reading_on_title">Paper texture is on</string>
+    <string name="reading_on_text">Tap to turn off</string>
+    <string name="reading_stop_action">Turn off</string>
+    <string name="auto_channel">Auto profile</string>
+    <string name="auto_running_title">Auto profile is on</string>
+    <string name="auto_running_text">Reading turns on in selected apps</string>
+    <string name="fail_overlay">Could not show the layer. Check the permission.</string>
+
+    <!-- Grayscale (Mono) -->
+    <string name="mono_denied">Grayscale unavailable. Check ADB permission.</string>
+    <string name="mono_fallback">Check Color correction in Android Accessibility.</string>
+
+    <!-- Pairing -->
+    <string name="pair_channel">Pairing</string>
+    <string name="pair_notif_title">like-paper · Grayscale setup</string>
+    <string name="pair_enter_code">Enter code</string>
+    <string name="pair_code_label">6 digits from the pairing window</string>
+    <string name="pair_open_settings">Open wireless debugging → Pairing by code. Keep the code window open.</string>
+    <string name="pair_expired">Time is out. Start setup again.</string>
+    <string name="pair_need_six">Exactly six digits are required</string>
+    <string name="pair_connecting">Connecting to this phone…</string>
+    <string name="pair_key_failed">Could not prepare the ADB key</string>
+    <string name="pair_port_failed">Pairing port not found. Keep the code window open</string>
+    <string name="pair_failed">Pairing failed. Request a new code</string>
+    <string name="pair_connect_failed">Pairing done, but ADB connection failed</string>
+    <string name="pair_grant_failed">Android did not allow WRITE_SECURE_SETTINGS</string>
+    <string name="pair_granted">Access granted. Return to like-paper and turn on grayscale</string>
+    <string name="pair_timeout">Time is out</string>
+    <string name="pair_cleanup">Remove the like-paper pairing and turn off debugging.</string>
+
+    <!-- Auto profiles -->
+    <string name="auto_title">Auto profiles</string>
+    <string name="auto_desc">When you open a selected app, reading turns on with its profile. It turns off when you leave.</string>
+    <string name="auto_enable">Turn on automatic reading in selected apps</string>
+    <string name="auto_usage_access">Usage access</string>
+    <string name="auto_usage_granted">Usage access granted</string>
+    <string name="auto_usage_needed">Usage access is needed to detect the app on screen.</string>
+    <string name="auto_apps">Apps</string>
+    <string name="auto_no_apps">No apps selected</string>
+    <string name="auto_choose_profile">Profile for %s</string>
+    <string name="auto_open_settings">Open usage access settings</string>
+    <string name="auto_notifications_needed">Allow notifications so the auto-profile service can run.</string>
+    <string name="auto_grant">Grant</string>
+</resources>

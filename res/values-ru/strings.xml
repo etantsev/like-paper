@@ -1,0 +1,172 @@
+<resources>
+    <string name="app_name" translatable="false">like-paper</string>
+
+    <!-- Main screen -->
+    <string name="settings">Настройки</string>
+    <string name="back_to_reading">К чтению</string>
+    <string name="step_of">Шаг %1$d из %2$d</string>
+    <string name="try_title">Бумажная текстура</string>
+    <string name="try_desc_preview">Подберите зернистость. Пока текстура видна только на странице ниже.</string>
+    <string name="try_desc_live">Подберите зернистость. Изменения сразу видны на всём экране.</string>
+    <string name="next">Далее</string>
+    <string name="access_title">Поверх приложений</string>
+    <string name="access_desc">Чтобы текстура появилась в читалке и браузере, разрешите like-paper показывать прозрачный слой поверх экрана. Он пропускает касания.</string>
+    <string name="access_hint1">Выберите like-paper, если откроется список приложений.</string>
+    <string name="access_hint2">Включите «Поверх других приложений».</string>
+    <string name="access_hint3">Вернитесь сюда. Доступ проверится автоматически.</string>
+    <string name="access_needed">Доступ пока не выдан. Можно повторить или остаться в предпросмотре.</string>
+    <string name="access_granted_hint">Доступ уже выдан. Менять настройки не нужно.</string>
+    <string name="open_android_settings">Открыть настройки Android</string>
+    <string name="ready_title">Можно читать</string>
+    <string name="ready_desc_off">Доступ получен. Включите текстуру для всего экрана. Выключить её можно здесь же.</string>
+    <string name="ready_desc_on">Чтение уже включено. Управлять текстурой можно на главном экране.</string>
+    <string name="enable_reading">Включить чтение</string>
+    <string name="disable_reading">Выключить чтение</string>
+    <string name="ready_skip">Готово без включения</string>
+    <string name="later">Настроить позже</string>
+    <string name="reading_mode">Режим чтения</string>
+    <string name="status_on">● На всём экране</string>
+    <string name="status_off">○ Только предпросмотр</string>
+    <string name="status_needs_access">Настроить доступ</string>
+    <string name="add_reading_tile">Добавить «Чтение» в шторку</string>
+    <string name="add_profile_tile">Добавить «Профиль бумаги» в шторку</string>
+    <string name="grain">Зернистость</string>
+    <string name="chapter">ГЛАВА  I</string>
+    <string name="excerpt">Утро было тихим. Сквозь ветви старых лип на раскрытую книгу падали узкие полоски света.</string>
+    <string name="settings_title">Настройки</string>
+    <string name="onboarding_again">Пройти настройку заново</string>
+    <string name="fail_reading">Не удалось включить чтение. Проверьте доступ поверх приложений.</string>
+    <string name="section_reading">Управление чтением</string>
+    <string name="section_background">Фоновая работа</string>
+    <string name="section_gray">Оттенки серого</string>
+    <string name="section_paper">Бумага</string>
+    <string name="section_automation">Автоматизация</string>
+    <string name="paper_settings">Настроить бумагу…</string>
+    <string name="timer">Таймер</string>
+    <string name="timer_off">Выкл</string>
+    <string name="timer_minutes">%d мин</string>
+    <string name="timer_remaining">Осталось %s</string>
+    <string name="editor_title">Бумага · %s</string>
+    <string name="grain_value">Зернистость · %1$d / %2$d</string>
+    <string name="grain_size">Размер зерна · %d</string>
+    <string name="warmth">Теплота · %d</string>
+    <string name="tint">Интенсивность оттенка · %d</string>
+    <string name="color_hex">Цвет оттенка (HEX, например #FFF8E9)</string>
+    <string name="save">Сохранить</string>
+    <string name="reset">Сбросить</string>
+    <string name="close">Закрыть</string>
+    <string name="color_invalid">Введите цвет в виде #RRGGBB</string>
+    <string name="profile_classic">Классика</string>
+    <string name="profile_kindle">Kindle</string>
+    <string name="profile_book">Книга</string>
+    <string name="profile_newspaper">Газета</string>
+    <string name="profile_vintage">Винтаж</string>
+    <string name="profile_night">Ночь</string>
+    <string name="profile_custom">Своя</string>
+    <string name="tile_profile_label">Профиль бумаги</string>
+    <string name="reading_tile_label">Чтение</string>
+
+    <!-- Setup / settings -->
+    <string name="notifications">Уведомления</string>
+    <string name="notifications_on">Разрешены · Остановка чтения из шторки</string>
+    <string name="notifications_off">Выключены · Не нужны для текстуры</string>
+    <string name="tile_reading">Плитка «Чтение»</string>
+    <string name="tile_reading_desc">Добавить в шторку для быстрого переключения</string>
+    <string name="tile_profile">Плитка «Профиль бумаги»</string>
+    <string name="tile_profile_desc">Переключение профилей из шторки</string>
+    <string name="restore_reading">Возобновлять чтение после перезагрузки</string>
+    <string name="autostart">Автозапуск</string>
+    <string name="battery">Батарея</string>
+    <string name="battery_desc">Если текстура исчезает во время чтения</string>
+    <string name="battery_title">Если текстура исчезает</string>
+    <string name="battery_message">В настройках приложения like-paper откройте «Батарея» или «Использование батареи». Разрешите работу в фоне или выберите «Без ограничений». Названия пунктов зависят от устройства.</string>
+    <string name="gray_manual">Включать вручную</string>
+    <string name="gray_manual_desc">Цветокоррекция Android для всего экрана</string>
+    <string name="gray_manual_title">Оттенки серого</string>
+    <string name="gray_manual_message">В специальных возможностях найдите «Цветокоррекция» и выберите оттенки серого, если доступны. Включать и выключать этот режим нужно вручную. Он действует на весь экран.</string>
+    <string name="gray_auto">Автоматический Ч/Б</string>
+    <string name="gray_auto_granted">Доступ выдан · Управление доступом</string>
+    <string name="gray_auto_not_granted">Дополнительно · Настроить через Wi-Fi и ADB</string>
+    <string name="gray_auto_toggle">Включать Ч/Б вместе с чтением</string>
+    <string name="open">Открыть</string>
+    <string name="back">Назад</string>
+    <string name="autostart_title">Автозапуск</string>
+    <string name="autostart_message_tail">Если в настройках телефона есть раздел «Автозапуск», разрешите автозапуск для like-paper. В настройках батареи разрешите работу в фоне.
+
+Для проверки включите чтение, перезагрузите телефон и разблокируйте его. Затем проверьте статус здесь.</string>
+    <string name="autostart_settings">Настройки</string>
+    <string name="autostart_about">О приложении</string>
+    <string name="open_settings_manually">Откройте настройки телефона вручную</string>
+    <string name="tile_added">Плитка добавлена</string>
+    <string name="tile_hint">В редакторе шторки перетащите «%s» на панель</string>
+    <string name="pair_title">Сопряжение на этом телефоне</string>
+    <string name="pair_message">Для автоматического Ч/Б like-paper один раз запросит через ADB широкое право WRITE_SECURE_SETTINGS.
+
+1. Разрешите уведомления. Подключитесь к доверенной сети Wi-Fi.
+2. В параметрах разработчика включите беспроводную отладку и выберите сопряжение по коду.
+3. Не закрывая код, раскройте уведомление like-paper и ответьте шестью цифрами в течение 2 минут.
+4. После успеха удалите сопряжение like-paper и выключите отладку. Вернитесь и включите Ч/Б.</string>
+    <string name="pair_start">Начать</string>
+    <string name="pair_cancel">Отмена</string>
+    <string name="pair_allow_notifications">Разрешите уведомления и повторите настройку</string>
+    <string name="gray_title">Автоматический Ч/Б</string>
+    <string name="gray_granted_message">Доступ уже выдан. Для отзыва сначала выключите режим чтения. Команда отзыва для ADB shell:</string>
+    <string name="copy">Скопировать</string>
+    <string name="developer_options">Для разработчиков</string>
+
+    <!-- Boot status -->
+    <string name="boot_disabled">Восстановление выключено</string>
+    <string name="boot_needs_overlay">Нужен доступ поверх окон</string>
+    <string name="boot_background_restricted">Android ограничивает работу в фоне</string>
+    <string name="boot_restored">Чтение восстановлено при загрузке</string>
+    <string name="boot_signal_received_pending">Сигнал получен, запуск не подтверждён</string>
+    <string name="boot_signal_received">Сигнал загрузки получен</string>
+    <string name="boot_signal_missing">Сигнал загрузки пока не получен</string>
+    <string name="boot_needs_check">Нужна проверка после перезагрузки</string>
+
+    <!-- Notifications and service -->
+    <string name="reading_channel">Режим чтения</string>
+    <string name="reading_on_title">Бумажная текстура включена</string>
+    <string name="reading_on_text">Нажмите, чтобы выключить</string>
+    <string name="reading_stop_action">Выключить</string>
+    <string name="auto_channel">Автопрофиль</string>
+    <string name="auto_running_title">Автопрофиль включён</string>
+    <string name="auto_running_text">Чтение включается в выбранных приложениях</string>
+    <string name="fail_overlay">Не удалось показать слой. Проверьте разрешение.</string>
+
+    <!-- Grayscale (Mono) -->
+    <string name="mono_denied">Ч/Б недоступен. Проверьте разрешение ADB.</string>
+    <string name="mono_fallback">Проверьте цветокоррекцию в специальных возможностях Android.</string>
+
+    <!-- Pairing -->
+    <string name="pair_channel">Сопряжение</string>
+    <string name="pair_notif_title">like-paper · Настройка Ч/Б</string>
+    <string name="pair_enter_code">Ввести код</string>
+    <string name="pair_code_label">6 цифр из окна сопряжения</string>
+    <string name="pair_open_settings">Откройте беспроводную отладку → Сопряжение по коду. Не закрывайте окно кода.</string>
+    <string name="pair_expired">Время истекло. Начните настройку заново.</string>
+    <string name="pair_need_six">Нужны ровно шесть цифр</string>
+    <string name="pair_connecting">Подключение к этому телефону…</string>
+    <string name="pair_key_failed">Не удалось подготовить ключ ADB</string>
+    <string name="pair_port_failed">Порт сопряжения не найден. Оставьте окно с кодом открытым</string>
+    <string name="pair_failed">Сопряжение не удалось. Запросите новый код</string>
+    <string name="pair_connect_failed">Сопряжение выполнено, но подключение ADB не удалось</string>
+    <string name="pair_grant_failed">Android не разрешил выдачу WRITE_SECURE_SETTINGS</string>
+    <string name="pair_granted">Доступ выдан. Вернитесь в like-paper и включите Ч/Б</string>
+    <string name="pair_timeout">Время истекло</string>
+    <string name="pair_cleanup">Удалите сопряжение like-paper и выключите отладку.</string>
+
+    <!-- Auto profiles -->
+    <string name="auto_title">Автопрофили</string>
+    <string name="auto_desc">Когда вы открываете выбранное приложение, чтение включается с его профилем. При выходе оно выключается.</string>
+    <string name="auto_enable">Включать чтение в выбранных приложениях автоматически</string>
+    <string name="auto_usage_access">Доступ к статистике использования</string>
+    <string name="auto_usage_granted">Доступ выдан</string>
+    <string name="auto_usage_needed">Нужен для определения приложения на экране.</string>
+    <string name="auto_apps">Приложения</string>
+    <string name="auto_no_apps">Приложения не выбраны</string>
+    <string name="auto_choose_profile">Профиль для %s</string>
+    <string name="auto_open_settings">Открыть доступ к статистике</string>
+    <string name="auto_notifications_needed">Разрешите уведомления, чтобы служба автопрофилей работала.</string>
+    <string name="auto_grant">Выдать</string>
+</resources>

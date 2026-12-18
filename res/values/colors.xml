@@ -1,1 +1,17 @@
-<resources><color name="forest">#126558</color></resources>
+<resources>
+    <color name="forest">#185847</color>
+    <color name="bg">#F5F5EE</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface2">#DEEBE3</color>
+    <color name="ink">#203932</color>
+    <color name="muted">#53665E</color>
+    <color name="accent">#185847</color>
+    <color name="onAccent">#FFFFFF</color>
+    <color name="accentSoft">#DEEBE3</color>
+    <color name="track">#D5DED6</color>
+    <color name="page">#FFF8E9</color>
+    <color name="pageStroke">#E6DECB</color>
+    <color name="pageInk">#393529</color>
+    <color name="rust">#A8492D</color>
+    <color name="ripple">#3086AA96</color>
+</resources>

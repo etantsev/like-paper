@@ -1,4 +1,4 @@
-package ru.tantsev.vivobook;
+package ru.tantsev.likepaper;
 
 import android.content.*;
 import android.content.pm.PackageManager;
@@ -8,10 +8,13 @@ import android.widget.Toast;
 final class Mono {
     private static final String MODE = "accessibility_display_daltonizer";
     private static final String ENABLED = MODE + "_enabled";
+
     static boolean allowed(Context c) {
         return c.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED;
     }
+
     static void recover(Context c) { if (Paper.active == null) apply(c, false); }
+
     static void apply(Context c, boolean on) {
         SharedPreferences p = c.getSharedPreferences("mono_backup", 0);
         if (!on && !p.contains("saved")) return;
@@ -27,7 +30,7 @@ final class Mono {
                 if (!Secure.putString(r, MODE, "0") || !Secure.putString(r, ENABLED, "1"))
                     throw new SecurityException();
             } else {
-                // Leave a different correction selected outside Vivo Book alone.
+                // Leave a different correction selected outside like-paper alone.
                 if ("0".equals(mode)) {
                     if ("1".equals(enabled) && !Secure.putString(r, ENABLED, p.getString(ENABLED, null)))
                         throw new SecurityException();
@@ -37,8 +40,7 @@ final class Mono {
             }
         } catch (SecurityException denied) {
             if (on) apply(c, false);
-            Toast.makeText(c, on ? "Ч/Б недоступен. Проверьте разрешение ADB." :
-                "Проверьте цветокоррекцию в специальных возможностях Android.", Toast.LENGTH_LONG).show();
+            Toast.makeText(c, on ? R.string.mono_denied : R.string.mono_fallback, Toast.LENGTH_LONG).show();
         }
     }
 }
