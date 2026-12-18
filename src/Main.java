@@ -28,6 +28,7 @@ public class Main extends Activity {
     private boolean fromHome, attempted;
     private Texture preview;
     private TextView value, status, action, desc, timerStatus;
+    private int shownProfile = -1;
     private final Handler ticker = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::tick;
 
@@ -281,6 +282,7 @@ public class Main extends Activity {
         hs.setHorizontalScrollBarEnabled(false);
         LinearLayout row = row();
         int selected = Profiles.selected(this);
+        shownProfile = selected;
         for (int i = 0; i < Profiles.COUNT; i++) {
             final int id = i;
             Button b = chip(Profiles.name(this, i), i == selected, () -> selectProfile(id));
@@ -426,6 +428,7 @@ public class Main extends Activity {
             status.setVisibility(attempted ? View.VISIBLE : View.GONE);
             status.setText(R.string.access_needed);
         } else if (screen == HOME) {
+            if (shownProfile != Profiles.selected(this)) { show(HOME); return; }
             boolean on = Paper.active != null;
             status.setText(on ? getString(R.string.status_on) : getString(R.string.status_off));
             action.setText(on ? getString(R.string.disable_reading) : allowed() ? getString(R.string.enable_reading) : getString(R.string.status_needs_access));
