@@ -1,0 +1,25 @@
+name: Mirror T-GIT releases
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/releases.yml', '.github/mirror.py']
+
+permissions:
+  contents: write
+concurrency: mirror-releases
+
+jobs:
+  sync:
+    if: github.repository_owner == 'etantsev' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 .github/mirror.py --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
