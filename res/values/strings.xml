@@ -86,7 +86,7 @@
     <string name="gray_manual_message">In Accessibility, find “Color correction” and choose grayscale if available. You turn this mode on and off manually. It affects the whole screen.</string>
     <string name="gray_auto">Automatic grayscale</string>
     <string name="gray_auto_granted">Access granted · Manage access</string>
-    <string name="gray_auto_not_granted">Optional · Configure via Wi-Fi and ADB</string>
+    <string name="gray_auto_not_granted">Optional · Configure via Shizuku</string>
     <string name="gray_auto_toggle">Turn grayscale on together with reading</string>
     <string name="open">Open</string>
     <string name="back">Back</string>
@@ -99,16 +99,17 @@ To test, turn on reading, reboot the phone and unlock it. Then check the status 
     <string name="open_settings_manually">Open phone settings manually</string>
     <string name="tile_added">Tile added</string>
     <string name="tile_hint">In the Quick Settings editor, drag “%s” onto the panel</string>
-    <string name="pair_title">Pairing on this phone</string>
-    <string name="pair_message">For automatic grayscale, like-paper will ask once for the system WRITE_SECURE_SETTINGS permission via ADB.
-
-1. Allow notifications. Connect to a trusted Wi-Fi network.
-2. In developer options, turn on wireless debugging and choose pairing by code.
-3. Keep the code window open, expand the like-paper notification and reply with six digits within 2 minutes.
-4. After success, remove the like-paper pairing and turn off debugging. Come back and turn on grayscale.</string>
-    <string name="pair_start">Start</string>
-    <string name="pair_cancel">Cancel</string>
-    <string name="pair_allow_notifications">Allow notifications and try again</string>
+    <string name="shizuku_install">Install Shizuku</string>
+    <string name="shizuku_open">Open Shizuku</string>
+    <string name="shizuku_grant">Grant access</string>
+    <string name="shizuku_intro">Paper texture works without Shizuku. For automatic grayscale, install the Shizuku APK from the thedjchi release on GitHub, start the service following its instructions, then return to Automatic grayscale.</string>
+    <string name="shizuku_start">Start the service in Shizuku, then return to Automatic grayscale. If already running, reopen like-paper.</string>
+    <string name="shizuku_confirm">Shizuku can run privileged commands. Allow like-paper once to grant itself WRITE_SECURE_SETTINGS. This broad Android permission persists after Shizuku stops. We use it only for color correction.</string>
+    <string name="shizuku_denied">Access denied. Check authorized apps in Shizuku.</string>
+    <string name="shizuku_failed">Setup failed. Check Shizuku and retry, or use ADB from a computer.</string>
+    <string name="shizuku_done">Access granted. Enable grayscale below. Shizuku can now be stopped.</string>
+    <string name="shizuku_wait">Waiting for Shizuku…</string>
+    <string name="shizuku_unavailable">Could not open Shizuku or a browser.</string>
     <string name="gray_title">Automatic grayscale</string>
     <string name="gray_granted_message">Access is already granted. To revoke, first turn off reading mode. Revoke command for ADB shell:</string>
     <string name="copy">Copy</string>
@@ -135,26 +136,10 @@ To test, turn on reading, reboot the phone and unlock it. Then check the status 
     <string name="fail_overlay">Could not show the layer. Check the permission.</string>
 
     <!-- Grayscale (Mono) -->
-    <string name="mono_denied">Grayscale unavailable. Check ADB permission.</string>
+    <string name="mono_denied">Grayscale unavailable. Check system permission.</string>
     <string name="mono_fallback">Check Color correction in Android Accessibility.</string>
 
-    <!-- Pairing -->
-    <string name="pair_channel">Pairing</string>
-    <string name="pair_notif_title">like-paper · Grayscale setup</string>
-    <string name="pair_enter_code">Enter code</string>
-    <string name="pair_code_label">6 digits from the pairing window</string>
-    <string name="pair_open_settings">Open wireless debugging → Pairing by code. Keep the code window open.</string>
-    <string name="pair_expired">Time is out. Start setup again.</string>
-    <string name="pair_need_six">Exactly six digits are required</string>
-    <string name="pair_connecting">Connecting to this phone…</string>
-    <string name="pair_key_failed">Could not prepare the ADB key</string>
-    <string name="pair_port_failed">Pairing port not found. Keep the code window open</string>
-    <string name="pair_failed">Pairing failed. Request a new code</string>
-    <string name="pair_connect_failed">Pairing done, but ADB connection failed</string>
-    <string name="pair_grant_failed">Android did not allow WRITE_SECURE_SETTINGS</string>
-    <string name="pair_granted">Access granted. Return to like-paper and turn on grayscale</string>
-    <string name="pair_timeout">Time is out</string>
-    <string name="pair_cleanup">Remove the like-paper pairing and turn off debugging.</string>
+
 
     <!-- Auto profiles -->
     <string name="auto_title">Auto profiles</string>
@@ -169,4 +154,9 @@ To test, turn on reading, reboot the phone and unlock it. Then check the status 
     <string name="auto_open_settings">Open usage access settings</string>
     <string name="auto_notifications_needed">Allow notifications so the auto-profile service can run.</string>
     <string name="auto_grant">Grant</string>
+    <string name="auto_search">Search by name or package</string>
+    <string name="auto_all">All</string>
+    <string name="auto_selected">Selected (%1$d)</string>
+    <string name="auto_no_matches">No matching apps</string>
+    <string name="auto_remove">Remove rule</string>
 </resources>

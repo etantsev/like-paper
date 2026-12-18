@@ -1,3 +1,14 @@
+# Release audit — like-paper 1.1.0
+
+- Package `ru.tantsev.likepaper`, versionCode 11. No embedded ADB, network permissions, external SDK or native libraries. `LICENSE` is in the APK. Build and JVM checks passed, v3 signing verified.
+- Optional Shizuku v13 provider accepts delivery from shell/root only. Only explicit user action requests authorization for a fixed `pm grant` for this app. Success is checked against Android permission state. `WRITE_SECURE_SETTINGS` persists independently of Shizuku.
+- Checked the signed APK: MIT text matches `LICENSE`, no native libraries, test classes, `INTERNET`, `ACCESS_NETWORK_STATE` or `QUERY_ALL_PACKAGES`. A clean checkout without signing credentials also builds a separate debug APK. Release passwords are passed on stdin; the local signing configuration is trusted shell code.
+- Device checks pending: no Shizuku → release link, installed/stopped → open manager, running → deny/retry/allow, existing grant → no prompt, grayscale on/off after stopping Shizuku, restoration of prior color correction. Also retest per-app profiles and overlay on another device.
+
+---
+
+Historical record below applies only to version 1.0.0 (e6c83bb). Its license texts were in the repository, not inside the APK.
+
 # Release audit — like-paper 1.0.0 (2026-12-18)
 
 ## 1. Texture provenance

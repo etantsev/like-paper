@@ -1,6 +1,12 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.tantsev.likepaper" android:versionCode="10" android:versionName="1.0.0">
-  <uses-permission android:name="android.permission.INTERNET"/>
-  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.tantsev.likepaper" android:versionCode="11" android:versionName="1.1.0">
+  <queries>
+    <package android:name="moe.shizuku.privileged.api"/>
+    <intent>
+      <action android:name="android.intent.action.MAIN"/>
+      <category android:name="android.intent.category.LAUNCHER"/>
+    </intent>
+  </queries>
+  <uses-permission android:name="moe.shizuku.manager.permission.API_V23"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
@@ -13,7 +19,9 @@
     <receiver android:name=".Boot" android:label="@string/app_name" android:exported="false">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
     </receiver>
-    <service android:name=".Pair" android:exported="false" android:foregroundServiceType="shortService"/>
+    <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true"/>
+    <provider android:name=".ShizukuBridge" android:authorities="ru.tantsev.likepaper.shizuku"
+        android:exported="true" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
     <activity android:name=".Main" android:label="@string/app_name" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>

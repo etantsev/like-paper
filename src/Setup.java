@@ -45,9 +45,9 @@ final class Setup {
             .setMessage(R.string.gray_manual_message)
             .setPositiveButton(R.string.open, (d, w) -> open(new Intent("android.settings.COLOR_CORRECTION_SETTINGS"), Settings.ACTION_ACCESSIBILITY_SETTINGS))
             .setNegativeButton(R.string.back, null).show()).setText(R.string.gray_manual_desc);
-        mono = app.option(app.getString(R.string.gray_auto), this::wireless);
+        mono = app.option(app.getString(R.string.gray_auto), this::grayscale);
         automatic = app.setting(app.getString(R.string.gray_auto_toggle), prefs.getBoolean("mono", false), (b, on) -> {
-            if (on && !Mono.allowed(app)) { b.setChecked(false); wireless(); return; }
+            if (on && !Mono.allowed(app)) { b.setChecked(false); grayscale(); return; }
             prefs.edit().putBoolean("mono", on).apply();
             if (Paper.active != null) Mono.apply(app, on);
         });
@@ -112,22 +112,21 @@ final class Setup {
         Toast.makeText(app, hint, Toast.LENGTH_LONG).show();
     }
 
-    void wireless() {
-        boolean granted = Mono.allowed(app);
-        if (!granted) {
-            new AlertDialog.Builder(app).setTitle(R.string.pair_title)
-                .setMessage(R.string.pair_message)
-                .setPositiveButton(R.string.pair_start, (d, w) -> {
-                    if (!app.getSystemService(NotificationManager.class).areNotificationsEnabled()) {
-                        if (Build.VERSION.SDK_INT >= 33)
-                            app.requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7);
-                        else openNotifications();
-                        Toast.makeText(app, R.string.pair_allow_notifications, Toast.LENGTH_LONG).show();
-                        return;
+    void grayscale() {
+        if (!Mono.allowed(app)) {
+            Intent launch = app.getPackageManager().getLaunchIntentForPackage(ShizukuBridge.MANAGER);
+            boolean ready = ShizukuBridge.running();
+            int action = ready ? R.string.shizuku_grant : launch == null ? R.string.shizuku_install : R.string.shizuku_open;
+            int message = ready ? R.string.shizuku_confirm : launch == null ? R.string.shizuku_intro : R.string.shizuku_start;
+            new AlertDialog.Builder(app).setTitle(R.string.gray_title).setMessage(message)
+                .setPositiveButton(action, (d, w) -> {
+                    if (ready) { ShizukuBridge.request(app); return; }
+                    try {
+                        app.startActivity(launch != null ? launch : new Intent(Intent.ACTION_VIEW, Uri.parse(ShizukuBridge.RELEASE)));
+                    } catch (ActivityNotFoundException | SecurityException e) {
+                        Toast.makeText(app, R.string.shizuku_unavailable, Toast.LENGTH_LONG).show();
                     }
-                    app.startForegroundService(new Intent(app, Pair.class));
-                    open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), Settings.ACTION_SETTINGS);
-                }).setNegativeButton(R.string.pair_cancel, null).show();
+                }).setNegativeButton(R.string.back, null).show();
             return;
         }
         String command = "pm revoke " + app.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS";

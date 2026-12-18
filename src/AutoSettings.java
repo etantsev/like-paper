@@ -21,7 +21,27 @@ import android.widget.*;
 import java.util.*;
 
 public class AutoSettings extends Activity {
-    private LinearLayout body, apps;
+    private LinearLayout body;
+    private final List<App> catalog = new ArrayList<>(), shown = new ArrayList<>();
+    private Map<String, Integer> rules = Collections.emptyMap();
+    private EditText search;
+    private RadioButton selected;
+    private ListView scroll;
+    private final BaseAdapter rows = new BaseAdapter() {
+        public int getCount() { return Math.max(1, shown.size()); }
+        public Object getItem(int i) { return shown.isEmpty() ? null : shown.get(i); }
+        public long getItemId(int i) { return i; }
+        public View getView(int i, View old, android.view.ViewGroup parent) {
+            if (shown.isEmpty()) {
+                TextView empty = text(getString(selected.isChecked() && rules.isEmpty()
+                    ? R.string.auto_no_apps : R.string.auto_no_matches), 16, color(R.color.muted));
+                empty.setPadding(dp(8), dp(12), dp(8), dp(12));
+                return empty;
+            }
+            App a = shown.get(i);
+            return appRow(a, rules.get(a.pkg));
+        }
+    };
     private TextView usageDetail;
     private Switch toggle;
     private boolean updating;
@@ -64,17 +84,22 @@ public class AutoSettings extends Activity {
         super.onCreate(state);
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().setStatusBarColor(0);
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ListView(this);
+        scroll.setItemsCanFocus(true);
+        scroll.setDivider(null);
+        scroll.setDividerHeight(dp(8));
+        scroll.setSelector(android.R.color.transparent);
         scroll.setBackgroundColor(color(R.color.bg));
         scroll.setOnApplyWindowInsetsListener((v, insets) -> {
-            android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-            v.setPadding(i.left, i.top, i.right, i.bottom);
+            android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            v.setPadding(i.left + dp(20), i.top, i.right + dp(20), i.bottom + dp(16));
             return insets;
         });
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(20), dp(14), dp(20), dp(28));
-        scroll.addView(body);
+        body.setPadding(0, dp(14), 0, 0);
+        body.setFocusableInTouchMode(true);
+        scroll.addHeaderView(body, null, false);
         setContentView(scroll);
 
         TextView title = text(getString(R.string.auto_title), 30, color(R.color.ink));
@@ -124,9 +149,45 @@ public class AutoSettings extends Activity {
         appsTitle.setAccessibilityHeading(true);
         add(appsTitle, 22);
 
-        apps = new LinearLayout(this);
-        apps.setOrientation(LinearLayout.VERTICAL);
-        add(apps, 8);
+        search = new EditText(this);
+        search.setSingleLine(true);
+        search.setHint(R.string.auto_search);
+        search.setTextColor(color(R.color.ink));
+        search.setHintTextColor(color(R.color.muted));
+        search.setBackground(shape(color(R.color.surface), 16));
+        search.setPadding(dp(14), dp(12), dp(14), dp(12));
+        search.setMinimumHeight(dp(48));
+        add(search, 10);
+        RadioGroup filters = new RadioGroup(this);
+        filters.setOrientation(LinearLayout.HORIZONTAL);
+        RadioButton all = filter(filters);
+        all.setText(R.string.auto_all);
+        selected = filter(filters);
+        add(filters, 6);
+        search.setText(state == null ? "" : state.getString("query", ""));
+        filters.check(state != null && state.getBoolean("selected") ? selected.getId() : all.getId());
+        scroll.setAdapter(rows);
+        filters.setOnCheckedChangeListener((group, id) -> renderApps());
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            public void afterTextChanged(android.text.Editable s) { renderApps(); }
+        });
+    }
+
+    private RadioButton filter(RadioGroup group) {
+        RadioButton button = new RadioButton(this);
+        button.setId(View.generateViewId());
+        button.setTextColor(color(R.color.ink));
+        button.setMinHeight(dp(48));
+        group.addView(button);
+        return button;
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putString("query", search.getText().toString());
+        state.putBoolean("selected", selected.isChecked());
+        super.onSaveInstanceState(state);
     }
 
     @Override protected void onResume() {
@@ -139,6 +200,8 @@ public class AutoSettings extends Activity {
         toggle.setChecked(Auto.enabled(this));
         updating = false;
         usageDetail.setText(Auto.hasAccess(this) ? R.string.auto_usage_granted : R.string.auto_usage_needed);
+        catalog.clear();
+        catalog.addAll(loadApps());
         renderApps();
         Auto.refresh(this);
     }
@@ -153,41 +216,33 @@ public class AutoSettings extends Activity {
     }
 
     private void renderApps() {
-        apps.removeAllViews();
-        Map<String, Integer> map = Auto.mappings(this);
-        List<App> list = loadApps();
-        Set<String> known = new HashSet<>();
-        for (App a : list) {
-            known.add(a.pkg);
-            Integer prof = map.get(a.pkg);
-            addAppRow(appRow(a, prof));
+        rules = Auto.mappings(this);
+        selected.setText(getString(R.string.auto_selected, rules.size()));
+        String query = search.getText().toString().trim().toLowerCase(Locale.ROOT);
+        shown.clear();
+        for (App app : catalog) {
+            if (selected.isChecked() && !rules.containsKey(app.pkg)) continue;
+            if (app.label.toLowerCase(Locale.ROOT).contains(query)
+                    || app.pkg.toLowerCase(Locale.ROOT).contains(query)) shown.add(app);
         }
-        for (Map.Entry<String, Integer> e : map.entrySet()) {
-            if (!known.contains(e.getKey())) {
-                App fallback = new App(e.getKey(), e.getKey(), getDrawable(android.R.drawable.ic_menu_view));
-                addAppRow(appRow(fallback, e.getValue()));
-            }
-        }
-    }
-
-    private void addAppRow(View row) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = dp(8);
-        apps.addView(row, lp);
+        // Stable partition keeps both groups in locale order.
+        shown.sort(Comparator.comparing(a -> !rules.containsKey(a.pkg)));
+        rows.notifyDataSetChanged();
     }
 
     private LinearLayout appRow(App app, Integer profileId) {
         LinearLayout r = new LinearLayout(this);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(dp(10), dp(8), dp(12), dp(8));
-        clickable(r, color(R.color.surface), () -> toggleApp(app.pkg, app.label));
+        clickable(r, color(R.color.surface), () -> editRule(app.pkg, app.label));
         CheckBox cb = new CheckBox(this);
         cb.setChecked(profileId != null);
         cb.setClickable(false);
         cb.setFocusable(false);
+        cb.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(cb);
         ImageView icon = new ImageView(this);
-        icon.setImageDrawable(app.icon);
+        icon.setImageDrawable(app.icon != null ? app.icon : getDrawable(android.R.drawable.ic_menu_view));
         int s = dp(30);
         r.addView(icon, new LinearLayout.LayoutParams(s, s));
         LinearLayout col = new LinearLayout(this);
@@ -201,20 +256,22 @@ public class AutoSettings extends Activity {
         return r;
     }
 
-    private void toggleApp(String pkg, String label) {
-        if (Auto.profileFor(this, pkg) >= 0) {
-            Auto.remove(this, pkg);
-            renderApps();
-            return;
-        }
-        new AlertDialog.Builder(this)
+    private void editRule(String pkg, String label) {
+        int current = Auto.profileFor(this, pkg);
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
             .setTitle(getString(R.string.auto_choose_profile, label))
-            .setItems(Profiles.names(this), (d, which) -> {
+            .setSingleChoiceItems(Profiles.names(this), current, (d, which) -> {
                 Auto.put(this, pkg, which);
+                d.dismiss();
                 renderApps();
             })
-            .setNegativeButton(R.string.close, null)
-            .show();
+            .setNegativeButton(R.string.close, null);
+        if (current >= 0) dialog.setNeutralButton(R.string.auto_remove, (d, w) -> {
+            Auto.remove(this, pkg);
+            catalog.removeIf(a -> a.pkg.equals(pkg) && a.icon == null);
+            renderApps();
+        });
+        dialog.show();
     }
 
     private List<App> loadApps() {
@@ -229,8 +286,13 @@ public class AutoSettings extends Activity {
             Drawable icon = ri.activityInfo.loadIcon(getPackageManager());
             unique.put(pkg, new App(pkg, label == null ? pkg : label.toString(), icon));
         }
+        for (String pkg : Auto.mappings(this).keySet()) {
+            unique.putIfAbsent(pkg, new App(pkg, pkg, null));
+        }
         List<App> list = new ArrayList<>(unique.values());
-        list.sort((a, b) -> a.label.compareToIgnoreCase(b.label));
+        java.text.Collator order = java.text.Collator.getInstance();
+        order.setStrength(java.text.Collator.SECONDARY);
+        list.sort((a, b) -> order.compare(a.label, b.label));
         return list;
     }
 

@@ -86,7 +86,7 @@
     <string name="gray_manual_message">В специальных возможностях найдите «Цветокоррекция» и выберите оттенки серого, если доступны. Включать и выключать этот режим нужно вручную. Он действует на весь экран.</string>
     <string name="gray_auto">Автоматический Ч/Б</string>
     <string name="gray_auto_granted">Доступ выдан · Управление доступом</string>
-    <string name="gray_auto_not_granted">Дополнительно · Настроить через Wi-Fi и ADB</string>
+    <string name="gray_auto_not_granted">Дополнительно · Настроить через Shizuku</string>
     <string name="gray_auto_toggle">Включать Ч/Б вместе с чтением</string>
     <string name="open">Открыть</string>
     <string name="back">Назад</string>
@@ -99,16 +99,17 @@
     <string name="open_settings_manually">Откройте настройки телефона вручную</string>
     <string name="tile_added">Плитка добавлена</string>
     <string name="tile_hint">В редакторе шторки перетащите «%s» на панель</string>
-    <string name="pair_title">Сопряжение на этом телефоне</string>
-    <string name="pair_message">Для автоматического Ч/Б like-paper один раз запросит через ADB широкое право WRITE_SECURE_SETTINGS.
-
-1. Разрешите уведомления. Подключитесь к доверенной сети Wi-Fi.
-2. В параметрах разработчика включите беспроводную отладку и выберите сопряжение по коду.
-3. Не закрывая код, раскройте уведомление like-paper и ответьте шестью цифрами в течение 2 минут.
-4. После успеха удалите сопряжение like-paper и выключите отладку. Вернитесь и включите Ч/Б.</string>
-    <string name="pair_start">Начать</string>
-    <string name="pair_cancel">Отмена</string>
-    <string name="pair_allow_notifications">Разрешите уведомления и повторите настройку</string>
+    <string name="shizuku_install">Установить Shizuku</string>
+    <string name="shizuku_open">Открыть Shizuku</string>
+    <string name="shizuku_grant">Выдать доступ</string>
+    <string name="shizuku_intro">Для текстуры Shizuku не нужен. Для автоматического Ч/Б установите APK из релиза thedjchi на GitHub, запустите службу по инструкции в Shizuku и вернитесь в «Автоматический Ч/Б».</string>
+    <string name="shizuku_start">Запустите службу в Shizuku и вернитесь в «Автоматический Ч/Б». Если служба уже работает, перезапустите like-paper.</string>
+    <string name="shizuku_confirm">Shizuku позволяет выполнять команды с повышенными правами. Разрешите like-paper однократно выдать себе WRITE_SECURE_SETTINGS. Это широкое право Android останется после остановки Shizuku. Используем его только для цветокоррекции.</string>
+    <string name="shizuku_denied">Доступ отклонён. Проверьте разрешения приложений в Shizuku.</string>
+    <string name="shizuku_failed">Не удалось выдать право. Проверьте Shizuku и повторите или используйте ADB с компьютера.</string>
+    <string name="shizuku_done">Доступ выдан. Включите Ч/Б переключателем ниже. Shizuku можно остановить.</string>
+    <string name="shizuku_wait">Ожидаем ответ Shizuku…</string>
+    <string name="shizuku_unavailable">Не удалось открыть Shizuku или браузер.</string>
     <string name="gray_title">Автоматический Ч/Б</string>
     <string name="gray_granted_message">Доступ уже выдан. Для отзыва сначала выключите режим чтения. Команда отзыва для ADB shell:</string>
     <string name="copy">Скопировать</string>
@@ -135,26 +136,10 @@
     <string name="fail_overlay">Не удалось показать слой. Проверьте разрешение.</string>
 
     <!-- Grayscale (Mono) -->
-    <string name="mono_denied">Ч/Б недоступен. Проверьте разрешение ADB.</string>
+    <string name="mono_denied">Ч/Б недоступен. Проверьте системное разрешение.</string>
     <string name="mono_fallback">Проверьте цветокоррекцию в специальных возможностях Android.</string>
 
-    <!-- Pairing -->
-    <string name="pair_channel">Сопряжение</string>
-    <string name="pair_notif_title">like-paper · Настройка Ч/Б</string>
-    <string name="pair_enter_code">Ввести код</string>
-    <string name="pair_code_label">6 цифр из окна сопряжения</string>
-    <string name="pair_open_settings">Откройте беспроводную отладку → Сопряжение по коду. Не закрывайте окно кода.</string>
-    <string name="pair_expired">Время истекло. Начните настройку заново.</string>
-    <string name="pair_need_six">Нужны ровно шесть цифр</string>
-    <string name="pair_connecting">Подключение к этому телефону…</string>
-    <string name="pair_key_failed">Не удалось подготовить ключ ADB</string>
-    <string name="pair_port_failed">Порт сопряжения не найден. Оставьте окно с кодом открытым</string>
-    <string name="pair_failed">Сопряжение не удалось. Запросите новый код</string>
-    <string name="pair_connect_failed">Сопряжение выполнено, но подключение ADB не удалось</string>
-    <string name="pair_grant_failed">Android не разрешил выдачу WRITE_SECURE_SETTINGS</string>
-    <string name="pair_granted">Доступ выдан. Вернитесь в like-paper и включите Ч/Б</string>
-    <string name="pair_timeout">Время истекло</string>
-    <string name="pair_cleanup">Удалите сопряжение like-paper и выключите отладку.</string>
+
 
     <!-- Auto profiles -->
     <string name="auto_title">Автопрофили</string>
@@ -169,4 +154,9 @@
     <string name="auto_open_settings">Открыть доступ к статистике</string>
     <string name="auto_notifications_needed">Разрешите уведомления, чтобы служба автопрофилей работала.</string>
     <string name="auto_grant">Выдать</string>
+    <string name="auto_search">Поиск по названию или пакету</string>
+    <string name="auto_all">Все</string>
+    <string name="auto_selected">Выбранные (%1$d)</string>
+    <string name="auto_no_matches">Ничего не найдено</string>
+    <string name="auto_remove">Убрать правило</string>
 </resources>
