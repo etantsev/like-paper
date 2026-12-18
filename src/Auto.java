@@ -58,6 +58,7 @@ final class Auto {
             sb.append(e.getKey()).append(':').append(e.getValue());
         }
         prefs(c).edit().putString("auto_map", sb.toString()).apply();
+        refresh(c);
     }
 
     static int profileFor(Context c, String pkg) {
@@ -77,13 +78,19 @@ final class Auto {
         write(c, map);
     }
 
+    static boolean canMonitor(Context c) {
+        return enabled(c) && !prefs(c).getString("auto_map", "").isEmpty()
+            && hasAccess(c) && Settings.canDrawOverlays(c);
+    }
+
     static void refresh(Context c) {
-        if (enabled(c) && hasAccess(c) && Settings.canDrawOverlays(c)) {
+        if (canMonitor(c)) {
             try {
                 c.startForegroundService(new Intent(c, AutoService.class));
                 return;
             } catch (RuntimeException ignored) { }
         }
+        Paper.cancelAuto(c);
         c.stopService(new Intent(c, AutoService.class));
     }
 

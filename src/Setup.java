@@ -12,6 +12,7 @@ final class Setup {
     private final Main app;
     private TextView mono, notifications, startup;
     private Switch automatic;
+    private boolean syncing;
     private final Uri pkg;
 
     Setup(Main app) {
@@ -47,10 +48,26 @@ final class Setup {
             .setNegativeButton(R.string.back, null).show()).setText(R.string.gray_manual_desc);
         mono = app.option(app.getString(R.string.gray_auto), this::grayscale);
         automatic = app.setting(app.getString(R.string.gray_auto_toggle), prefs.getBoolean("mono", false), (b, on) -> {
+            if (syncing) return;
             if (on && !Mono.allowed(app)) { b.setChecked(false); grayscale(); return; }
             prefs.edit().putBoolean("mono", on).apply();
             if (Paper.active != null) Mono.apply(app, on);
         });
+        app.option(app.getString(R.string.restore_colors), this::restoreColors).setText(R.string.restore_desc);
+    }
+
+    private void restoreColors() {
+        new AlertDialog.Builder(app).setTitle(R.string.restore_colors).setMessage(R.string.restore_confirm)
+            .setPositiveButton(R.string.restore_colors, (d, w) -> {
+                boolean saved = Mono.hasBackup(app);
+                boolean ok = Mono.disable(app);
+                refresh();
+                if (ok && saved) Toast.makeText(app, R.string.restore_done, Toast.LENGTH_LONG).show();
+                else new AlertDialog.Builder(app).setTitle(R.string.restore_colors)
+                    .setMessage(ok ? R.string.restore_missing : R.string.restore_failed)
+                    .setPositiveButton(R.string.open, (dialog, button) -> open(new Intent("android.settings.COLOR_CORRECTION_SETTINGS"), Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    .setNegativeButton(R.string.back, null).show();
+            }).setNegativeButton(R.string.back, null).show();
     }
 
     private void openNotifications() {
@@ -61,6 +78,10 @@ final class Setup {
     void refresh() {
         startup.setText(Boot.status(app));
         automatic.setVisibility(Mono.allowed(app) ? android.view.View.VISIBLE : android.view.View.GONE);
+        automatic.setEnabled(!ShizukuBridge.revoking());
+        syncing = true;
+        automatic.setChecked(app.getSharedPreferences("paper", 0).getBoolean("mono", false));
+        syncing = false;
         mono.setText(Mono.allowed(app) ? R.string.gray_auto_granted : R.string.gray_auto_not_granted);
         notifications.setText(app.getSystemService(NotificationManager.class).areNotificationsEnabled() ?
             R.string.notifications_on : R.string.notifications_off);
@@ -113,28 +134,41 @@ final class Setup {
     }
 
     void grayscale() {
-        if (!Mono.allowed(app)) {
+        boolean grant = !Mono.allowed(app);
+        boolean ready = ShizukuBridge.running();
+        if (grant || !ready) {
             Intent launch = app.getPackageManager().getLaunchIntentForPackage(ShizukuBridge.MANAGER);
-            boolean ready = ShizukuBridge.running();
             int action = ready ? R.string.shizuku_grant : launch == null ? R.string.shizuku_install : R.string.shizuku_open;
             int message = ready ? R.string.shizuku_confirm : launch == null ? R.string.shizuku_intro : R.string.shizuku_start;
-            new AlertDialog.Builder(app).setTitle(R.string.gray_title).setMessage(message)
+            AlertDialog.Builder dialog = new AlertDialog.Builder(app).setTitle(R.string.gray_title)
+                .setMessage(grant ? app.getString(message) : revokeInstructions())
                 .setPositiveButton(action, (d, w) -> {
-                    if (ready) { ShizukuBridge.request(app); return; }
+                    if (ready) { ShizukuBridge.request(app, true); return; }
                     try {
                         app.startActivity(launch != null ? launch : new Intent(Intent.ACTION_VIEW, Uri.parse(ShizukuBridge.RELEASE)));
                     } catch (ActivityNotFoundException | SecurityException e) {
                         Toast.makeText(app, R.string.shizuku_unavailable, Toast.LENGTH_LONG).show();
                     }
-                }).setNegativeButton(R.string.back, null).show();
+                }).setNegativeButton(R.string.back, null);
+            if (!grant) dialog.setNeutralButton(R.string.copy, (d, w) -> copyCommand());
+            dialog.show();
             return;
         }
-        String command = "pm revoke " + app.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS";
         new AlertDialog.Builder(app).setTitle(R.string.gray_title)
-            .setMessage(app.getString(R.string.gray_granted_message) + "\n\n" + command)
-            .setNeutralButton(R.string.copy, (d, w) -> app.getSystemService(ClipboardManager.class)
-                .setPrimaryClip(ClipData.newPlainText("ADB shell", command)))
-            .setPositiveButton(R.string.developer_options, (d, w) -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), Settings.ACTION_SETTINGS))
+            .setMessage(R.string.revoke_confirm)
+            .setPositiveButton(R.string.revoke, (d, w) -> ShizukuBridge.request(app, false))
+            .setNeutralButton(R.string.developer_options, (d, w) -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), Settings.ACTION_SETTINGS))
             .setNegativeButton(R.string.back, null).show();
+    }
+
+    private String command() {
+        return "pm revoke --user " + (android.os.Process.myUid() / 100000) + " " + app.getPackageName()
+            + " android.permission.WRITE_SECURE_SETTINGS";
+    }
+
+    private String revokeInstructions() { return app.getString(R.string.gray_granted_message) + "\n\n" + command(); }
+
+    private void copyCommand() {
+        app.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("ADB shell", command()));
     }
 }

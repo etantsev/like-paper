@@ -410,7 +410,7 @@ public class Main extends Activity {
         if (timerStatus == null) return;
         long end = prefs.getLong("timer_end", 0);
         if (Paper.active != null && end > 0) {
-            long left = Math.max(0, end - System.currentTimeMillis());
+            long left = Paper.timeLeft();
             long s = (left + 999) / 1000;
             String time = String.format(Locale.US, "%02d:%02d", s / 60, s % 60);
             timerStatus.setText(getString(R.string.timer_remaining, time));

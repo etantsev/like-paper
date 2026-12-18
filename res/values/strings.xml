@@ -111,7 +111,17 @@ To test, turn on reading, reboot the phone and unlock it. Then check the status 
     <string name="shizuku_wait">Waiting for Shizuku…</string>
     <string name="shizuku_unavailable">Could not open Shizuku or a browser.</string>
     <string name="gray_title">Automatic grayscale</string>
-    <string name="gray_granted_message">Access is already granted. To revoke, first turn off reading mode. Revoke command for ADB shell:</string>
+    <string name="gray_granted_message">Access granted. Start Shizuku and return here to revoke access. Alternatively, use Restore colors first, then run this command in ADB shell only if restoration did not fail:</string>
+    <string name="restore_colors">Restore colors</string>
+    <string name="restore_desc">Turn off automatic grayscale and restore saved color correction</string>
+    <string name="restore_confirm">Turn off automatic grayscale? If like-paper still controls grayscale, it will restore your previous Android color correction. A different correction you selected will not be overwritten.</string>
+    <string name="restore_done">Automatic grayscale is off. Your color correction settings are in effect.</string>
+    <string name="restore_missing">Automatic grayscale is off. No backup was found, so Android settings were left unchanged. Open Color correction to adjust them manually.</string>
+    <string name="restore_failed">Could not finish restoring colors. Check Color correction in Accessibility and retry with system access. Do not revoke access yet.</string>
+    <string name="revoke">Revoke access</string>
+    <string name="revoke_confirm">Turn off automatic grayscale, restore any saved color correction and revoke WRITE_SECURE_SETTINGS via Shizuku? If Shizuku denies the request, automatic grayscale will remain off. Android may close like-paper. Reopen it to check access. Shizuku authorization is managed separately.</string>
+    <string name="revoke_done">System permission revoked.</string>
+    <string name="revoke_failed">Could not confirm revocation. Check access and retry with Shizuku.</string>
     <string name="copy">Copy</string>
     <string name="developer_options">Developer options</string>
 

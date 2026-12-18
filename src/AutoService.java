@@ -10,6 +10,16 @@ public class AutoService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::check;
     private String activePackage;
+    private int activeRule = -1;
+    private boolean destroyed;
+    private final AppOpsManager.OnOpChangedListener accessChanged = (op, pkg) ->
+        handler.post(() -> { if (!destroyed) check(); });
+    private final BroadcastReceiver screen = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            handler.removeCallbacks(tick);
+            if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) check();
+        }
+    };
 
     @Override public void onCreate() {
         super.onCreate();
@@ -22,31 +32,34 @@ public class AutoService extends Service {
             .setContentTitle(getString(R.string.auto_running_title))
             .setContentText(getString(R.string.auto_running_text))
             .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).build());
+        IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        registerReceiver(screen, filter); // Protected system broadcasts only.
+        getSystemService(AppOpsManager.class).startWatchingMode(
+            AppOpsManager.OPSTR_GET_USAGE_STATS, getPackageName(), accessChanged);
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int id) {
-        if (!Auto.enabled(this) || !Auto.hasAccess(this)) {
-            stopSelf();
-            return START_NOT_STICKY;
-        }
-        handler.removeCallbacks(tick);
-        check();
-        return START_STICKY;
+        return check() ? START_STICKY : START_NOT_STICKY;
     }
 
-    private void check() {
-        if (!Auto.enabled(this) || !Auto.hasAccess(this)) {
+    private boolean check() {
+        handler.removeCallbacks(tick);
+        if (!Auto.canMonitor(this)) {
+            Paper.cancelAuto(this);
             stopSelf();
-            return;
+            return false;
         }
+        if (!getSystemService(PowerManager.class).isInteractive()) return true;
         String pkg = Auto.foregroundPackage(this);
-        if (pkg != null && !pkg.equals(activePackage)) {
-            int mapped = Auto.profileFor(this, pkg);
+        // After a minute without a resume event, still reconcile edits to the last rule.
+        if (pkg == null) pkg = activePackage;
+        int mapped = pkg == null ? -1 : Auto.profileFor(this, pkg);
+        if (pkg != null && (!pkg.equals(activePackage) || mapped != activeRule)) {
             boolean handled = true;
             if (mapped >= 0) {
                 if (Paper.active == null) {
-                    if (!Paper.starting) Paper.startAuto(this, mapped);
-                    else handled = false;
+                    handled = !Paper.starting && Paper.startAuto(this, mapped);
                 } else {
                     if (!Paper.autoStarted && !Paper.autoOverride) {
                         Paper.manualProfile = Paper.currentProfile;
@@ -54,24 +67,26 @@ public class AutoService extends Service {
                     }
                     if (Paper.currentProfile != mapped) Paper.active.applyProfile(mapped);
                 }
-            } else if (Paper.active != null) {
-                if (Paper.autoStarted) {
-                    Paper.disable(this);
-                } else if (Paper.autoOverride) {
-                    Paper.autoOverride = false;
-                    if (Paper.manualProfile >= 0) Paper.active.applyProfile(Paper.manualProfile);
-                }
+            } else {
+                Paper.cancelAuto(this);
             }
-            if (handled) activePackage = pkg;
+            if (handled) {
+                activePackage = pkg;
+                activeRule = mapped;
+            }
         }
-        handler.removeCallbacks(tick);
         handler.postDelayed(tick, POLL_MS);
+        return true;
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
     @Override public void onDestroy() {
+        destroyed = true;
+        getSystemService(AppOpsManager.class).stopWatchingMode(accessChanged);
         handler.removeCallbacks(tick);
+        unregisterReceiver(screen);
+        Paper.cancelAuto(this);
         super.onDestroy();
     }
 }

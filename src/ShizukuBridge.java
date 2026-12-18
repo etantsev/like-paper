@@ -15,6 +15,7 @@ public final class ShizukuBridge extends ContentProvider {
     static final String RELEASE = "https://github.com/thedjchi/Shizuku/releases/latest";
     private static volatile IBinder server;
     private static final AtomicBoolean busy = new AtomicBoolean();
+    private static boolean revoking; // main thread only
     private static Client client; // accessed only by the single active request
 
     private static boolean trusted() {
@@ -36,29 +37,40 @@ public final class ShizukuBridge extends ContentProvider {
         return s != null && s.isBinderAlive();
     }
 
-    static void request(Context context) {
+    static boolean revoking() { return revoking; }
+
+    static void request(Context context, boolean grant) {
         Context app = context.getApplicationContext();
         if (!busy.compareAndSet(false, true)) {
             Toast.makeText(app, R.string.shizuku_wait, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (!grant && !Mono.disable(app)) {
+            busy.set(false);
+            Main.refresh();
+            Toast.makeText(app, R.string.restore_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        revoking = !grant;
+        Main.refresh();
         new Thread(() -> {
-            int message = R.string.shizuku_failed;
+            int message = grant ? R.string.shizuku_failed : R.string.revoke_failed;
             try {
                 IBinder s = server;
-                if (s != null && !Mono.allowed(app)) {
+                if (s != null && Mono.allowed(app) != grant) {
                     if (client == null || client.remote != s) {
                         Client next = new Client(s);
                         next.attach(app.getPackageName());
                         client = next;
                     }
                     if (!client.authorize()) message = R.string.shizuku_denied;
-                    else if (server == s) client.grant(app);
+                    else if (server == s) client.permission(app, grant);
                 }
             } catch (Exception ignored) { /* Stopped, incompatible or timed out. */ }
-            busy.set(false);
-            int result = Mono.allowed(app) ? R.string.shizuku_done : message;
+            int result = Mono.allowed(app) != grant ? message : grant ? R.string.shizuku_done : R.string.revoke_done;
             app.getMainExecutor().execute(() -> {
+                revoking = false;
+                busy.set(false);
                 Main.refresh();
                 Toast.makeText(app, result, Toast.LENGTH_LONG).show();
             });
@@ -116,15 +128,15 @@ public final class ShizukuBridge extends ContentProvider {
             } finally { answer = null; }
         }
 
-        void grant(Context app) throws Exception {
+        void permission(Context app, boolean grant) throws Exception {
             String user = Long.toString(android.os.Process.myUid() / 100000);
             invoke(PROCESS, p -> {
-                p.writeStringArray(new String[]{"/system/bin/pm", "grant", "--user", user,
+                p.writeStringArray(new String[]{"/system/bin/pm", grant ? "grant" : "revoke", "--user", user,
                     app.getPackageName(), "android.permission.WRITE_SECURE_SETTINGS"});
                 p.writeStringArray(null);
                 p.writeString(null);
             });
-            for (int i = 0; i < 50 && !Mono.allowed(app); i++) Thread.sleep(100);
+            for (int i = 0; i < 50 && Mono.allowed(app) != grant; i++) Thread.sleep(100);
         }
     }
 

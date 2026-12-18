@@ -13,7 +13,9 @@ final class Texture extends View {
     private Profiles profile = Profiles.preset(Profiles.DEFAULT);
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
 
-    Texture(Context context) { super(context); }
+    private final float windowAlpha;
+    Texture(Context context) { this(context, 1f); }
+    Texture(Context context, float alpha) { super(context); windowAlpha = alpha; }
 
     void apply(Profiles p) {
         if (bitmap != null && same(profile, p)) return;
@@ -33,7 +35,15 @@ final class Texture extends View {
         final Profiles snap = profile.copy();
         worker.execute(() -> {
             if (ticket != generation) return;
-            Bitmap result = Bitmap.createBitmap(Grain.pixels(w, h, snap), w, h, Bitmap.Config.ARGB_8888);
+            Bitmap result = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            if (!Grain.render(w, h, snap, windowAlpha, (y, rows, data) -> {
+                if (ticket != generation) return false;
+                result.setPixels(data, 0, w, 0, y, w, rows);
+                return true;
+            })) {
+                result.recycle();
+                return;
+            }
             result.setDensity(Bitmap.DENSITY_NONE);
             post(() -> {
                 if (ticket == generation) {
@@ -42,6 +52,17 @@ final class Texture extends View {
                 }
             });
         });
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        generation++;
+        bitmap = null;
+        super.onDetachedFromWindow();
+    }
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (bitmap == null) request();
     }
 
     @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {

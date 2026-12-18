@@ -1,4 +1,10 @@
-# Release audit — like-paper 1.1.0
+# Release audit — like-paper 1.1.1
+
+- Version code 12. On Vivo V2515 with Shizuku 13.7.0-thedjchi already authorized, verified revocation and re-grant through the UI, grayscale activation and recovery (mode/enabled: null/0 → 0/1 → null/0). Input dispatcher reported a non-touchable overlay at alpha 0.799805.
+- JVM checks cover legacy grain hashes, window opacity compensation and timer calculations. Build checks APK contents; an injected native library in a test copy was rejected.
+- Not covered by this device run: first Shizuku authorization/denial, stopped or absent manager, actual reboot, other vendors. Earlier audit records below refer to their respective releases.
+
+## Release audit — like-paper 1.1.0
 
 - Package `ru.tantsev.likepaper`, versionCode 11. No embedded ADB, network permissions, external SDK or native libraries. `LICENSE` is in the APK. Build and JVM checks passed, v3 signing verified.
 - Optional Shizuku v13 provider accepts delivery from shell/root only. Only explicit user action requests authorization for a fixed `pm grant` for this app. Success is checked against Android permission state. `WRITE_SECURE_SETTINGS` persists independently of Shizuku.

@@ -31,37 +31,57 @@ final class Grain {
     static int[] pixels(int width, int height, Profiles profile) {
         if (width < 0 || height < 0) throw new IllegalArgumentException("negative size");
         int[] data = new int[Math.multiplyExact(width, height)];
-        int ga = grainAlpha(profile.grain);
-        int ta = tintAlpha(profile.tint);
-        if (ga == 0 && ta == 0) return data;
-
-        int color = profile.effectiveColor();
-        int tr = (color >> 16) & 0xff;
-        int tg = (color >> 8) & 0xff;
-        int tb = color & 0xff;
-        int size = Math.max(MIN_SIZE, Math.min(profile.size, MAX_SIZE));
-        int lw = width / size + 2;
-        int lh = height / size + 2;
-        Random random = new Random(0x9E3779B97F4A7C15L ^ (size * 0x10001L));
-        int[] lattice = new int[lw * lh];
-        for (int i = 0; i < lattice.length; i++) lattice[i] = random.nextInt(256);
-
-        int row = 0;
-        for (int y = 0; y < height; y++) {
-            int cy = y / size, fy = y % size;
-            int row0 = cy * lw, row1 = (cy + 1) * lw;
-            for (int x = 0; x < width; x++) {
-                int cx = x / size, fx = x % size;
-                int v00 = lattice[row0 + cx], v10 = lattice[row0 + cx + 1];
-                int v01 = lattice[row1 + cx], v11 = lattice[row1 + cx + 1];
-                int top = v00 + (v10 - v00) * fx / size;
-                int bottom = v01 + (v11 - v01) * fx / size;
-                int n = top + (bottom - top) * fy / size;
-                data[row + x] = blend(n, ga, tr, tg, tb, ta);
-            }
-            row += width;
-        }
+        render(width, height, profile, 1f, (y, rows, pixels) -> {
+            System.arraycopy(pixels, 0, data, y * width, rows * width);
+            return true;
+        });
         return data;
+    }
+
+    interface Sink { boolean put(int y, int rows, int[] pixels); }
+
+    static float windowAlpha(float limit) {
+        return Float.isFinite(limit) && limit > 0 ? Math.min(0.8f, limit) : 0f;
+    }
+
+    private static void fill(Random random, byte[] row) {
+        for (int i = 0; i < row.length; i++) row[i] = (byte) random.nextInt(256);
+    }
+
+    static boolean render(int width, int height, Profiles profile, float alpha, Sink sink) {
+        if (width <= 0 || height <= 0 || !(alpha > 0)) return false;
+        int ga = grainAlpha(profile.grain), ta = tintAlpha(profile.tint);
+        int color = profile.effectiveColor();
+        int tr = (color >> 16) & 255, tg = (color >> 8) & 255, tb = color & 255;
+        int size = Math.max(MIN_SIZE, Math.min(profile.size, MAX_SIZE));
+        int stride = width / size + 2;
+        Random random = new Random(0x9E3779B97F4A7C15L ^ (size * 0x10001L));
+        byte[] top = new byte[stride], bottom = new byte[stride];
+        if (ga != 0) fill(random, bottom);
+        int block = Math.min(32, height);
+        int[] data = new int[Math.multiplyExact(width, block)];
+        int opacity = Math.min(255, Math.round((ta + ga * (255 - ta) / 255) / alpha)) << 24;
+        if (ga == 0) java.util.Arrays.fill(data, opacity == 0 ? 0 : opacity | (color & 0xffffff));
+        for (int y = 0; y < height; y++) {
+            int fy = y % size, offset = (y % block) * width;
+            if (ga != 0) {
+                if (fy == 0) {
+                    byte[] tmp = top; top = bottom; bottom = tmp;
+                    fill(random, bottom);
+                }
+                for (int x = 0; x < width; x++) {
+                    int cx = x / size, fx = x % size;
+                    int a = top[cx] & 255, b = bottom[cx] & 255;
+                    a += ((top[cx + 1] & 255) - a) * fx / size;
+                    b += ((bottom[cx + 1] & 255) - b) * fx / size;
+                    int n = a + (b - a) * fy / size;
+                    data[offset + x] = opacity | (blend(n, ga, tr, tg, tb, ta) & 0xffffff);
+                }
+            }
+            int rows = y % block + 1;
+            if ((rows == block || y == height - 1) && !sink.put(y + 1 - rows, rows, data)) return false;
+        }
+        return true;
     }
 
     private static int blend(int n, int ga, int tr, int tg, int tb, int ta) {

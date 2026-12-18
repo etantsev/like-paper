@@ -29,6 +29,8 @@ public final class Boot extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) return;
         SharedPreferences p = c.getSharedPreferences("paper", 0);
+        if (ReadingTimer.remaining(p.getInt("timer_min", 0), p.getLong("timer_end", 0), System.currentTimeMillis()) < 0)
+            p.edit().putBoolean("running", false).putLong("timer_end", 0).apply();
         p.edit().putInt("receivedBoot", count(c)).putBoolean("expectedRestore",
             Paper.active == null && p.getBoolean("running", false) && p.getBoolean("restore", true)).apply();
         Main.refresh();

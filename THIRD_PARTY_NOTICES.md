@@ -1,4 +1,4 @@
-# like-paper 1.1.0
+# like-paper 1.1.1
 
 The APK bundles no external libraries. Shizuku is an optional, separately installed app, not distributed here. The MIT client implements a small subset of the [v13 IPC protocol](https://github.com/thedjchi/Shizuku-API/tree/37ebcd3e45edf1d68975c70dd199350b434161f7). The parcel name `moe.shizuku.api.BinderContainer` is required on the wire. Android SDK and JDK are build tools. Third-party material visible in documentation screenshots is not relicensed.
 

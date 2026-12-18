@@ -1,4 +1,6 @@
 build/
+.sign-release
+store.pass
 *.jks
 *.keystore
 *.p12

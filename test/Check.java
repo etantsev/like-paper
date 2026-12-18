@@ -38,6 +38,27 @@ public class Check {
         Profiles cold = new Profiles(10, 1, 0, 50, 0xFFFF0000);
         if ((cold.effectiveColor() & 0xffffff) != 0xFF0000) throw new AssertionError("warmth 0");
 
-        System.out.println("Grain + profiles OK");
+        int[] legacy = {-181355859, 1829450990, -1964928926, 873994974, -367992008};
+        for (int size = 1; size <= 5; size++) {
+            Profiles profile = new Profiles(24, size, 23, 15, 0xFFAABBCC);
+            int[] original = Grain.pixels(103, 77, profile);
+            if (Arrays.hashCode(original) != legacy[size - 1]) throw new AssertionError("grain regression");
+            float alpha = Grain.windowAlpha(.8f);
+            Grain.render(103, 77, profile, alpha, (y, rows, pixels) -> {
+                for (int i = 0; i < rows * 103; i++) {
+                    int old = original[y * 103 + i];
+                    if (Math.abs((old >>> 24) - (pixels[i] >>> 24) * alpha) > .51f
+                            || ((old ^ pixels[i]) & 0xffffff) != 0) throw new AssertionError("overlay alpha");
+                }
+                return true;
+            });
+        }
+        if (Grain.windowAlpha(.45f) > .45f || Grain.windowAlpha(1f) > .8f
+                || Grain.windowAlpha(Float.NaN) != 0) throw new AssertionError("unsafe window");
+        if (ReadingTimer.remaining(30, 1800000, 1500000) != 300000
+                || ReadingTimer.remaining(30, 1800000, 1800000) != -1
+                || ReadingTimer.remaining(0, 0, 1000) != 0
+                || ReadingTimer.remaining(5, 800000, 1) != 300000) throw new AssertionError("timer restore");
+        System.out.println("Grain + profiles + overlay + timer OK");
     }
 }

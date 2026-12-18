@@ -19,9 +19,14 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.widget.*;
 import java.util.*;
+import java.util.concurrent.*;
 
 public class AutoSettings extends Activity {
     private LinearLayout body;
+    private final ExecutorService loader = Executors.newSingleThreadExecutor();
+    private Future<?> pending;
+    private int generation;
+    private boolean loading;
     private final List<App> catalog = new ArrayList<>(), shown = new ArrayList<>();
     private Map<String, Integer> rules = Collections.emptyMap();
     private EditText search;
@@ -33,6 +38,7 @@ public class AutoSettings extends Activity {
         public long getItemId(int i) { return i; }
         public View getView(int i, View old, android.view.ViewGroup parent) {
             if (shown.isEmpty()) {
+                if (loading) return new ProgressBar(AutoSettings.this);
                 TextView empty = text(getString(selected.isChecked() && rules.isEmpty()
                     ? R.string.auto_no_apps : R.string.auto_no_matches), 16, color(R.color.muted));
                 empty.setPadding(dp(8), dp(12), dp(8), dp(12));
@@ -200,10 +206,28 @@ public class AutoSettings extends Activity {
         toggle.setChecked(Auto.enabled(this));
         updating = false;
         usageDetail.setText(Auto.hasAccess(this) ? R.string.auto_usage_granted : R.string.auto_usage_needed);
-        catalog.clear();
-        catalog.addAll(loadApps());
+        int ticket = ++generation;
+        if (pending != null) pending.cancel(true);
+        loading = true;
         renderApps();
         Auto.refresh(this);
+        pending = loader.submit(() -> {
+            List<App> result = loadApps();
+            if (Thread.currentThread().isInterrupted()) return;
+            runOnUiThread(() -> {
+                if (ticket != generation || isDestroyed() || isFinishing()) return;
+                loading = false;
+                catalog.clear();
+                catalog.addAll(result);
+                renderApps();
+            });
+        });
+    }
+
+    @Override protected void onDestroy() {
+        generation++;
+        loader.shutdownNow();
+        super.onDestroy();
     }
 
     private void openUsageAccess() {
@@ -220,10 +244,16 @@ public class AutoSettings extends Activity {
         selected.setText(getString(R.string.auto_selected, rules.size()));
         String query = search.getText().toString().trim().toLowerCase(Locale.ROOT);
         shown.clear();
+        Set<String> missing = new LinkedHashSet<>(rules.keySet());
         for (App app : catalog) {
+            missing.remove(app.pkg);
             if (selected.isChecked() && !rules.containsKey(app.pkg)) continue;
             if (app.label.toLowerCase(Locale.ROOT).contains(query)
                     || app.pkg.toLowerCase(Locale.ROOT).contains(query)) shown.add(app);
+        }
+        // Keep unavailable packages editable; never resurrect a removed rule from a stale load.
+        if (!loading) for (String pkg : missing) {
+            if (pkg.toLowerCase(Locale.ROOT).contains(query)) shown.add(new App(pkg, pkg, null));
         }
         // Stable partition keeps both groups in locale order.
         shown.sort(Comparator.comparing(a -> !rules.containsKey(a.pkg)));
@@ -268,7 +298,6 @@ public class AutoSettings extends Activity {
             .setNegativeButton(R.string.close, null);
         if (current >= 0) dialog.setNeutralButton(R.string.auto_remove, (d, w) -> {
             Auto.remove(this, pkg);
-            catalog.removeIf(a -> a.pkg.equals(pkg) && a.icon == null);
             renderApps();
         });
         dialog.show();
@@ -276,18 +305,23 @@ public class AutoSettings extends Activity {
 
     private List<App> loadApps() {
         Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        List<ResolveInfo> resolved = getPackageManager().queryIntentActivities(intent, 0);
+        PackageManager pm = getPackageManager();
+        List<ResolveInfo> resolved;
+        try { resolved = pm.queryIntentActivities(intent, 0); }
+        catch (RuntimeException unavailable) { return Collections.emptyList(); }
         Map<String, App> unique = new LinkedHashMap<>();
         for (ResolveInfo ri : resolved) {
+            if (Thread.currentThread().isInterrupted()) return Collections.emptyList();
             if (ri.activityInfo == null) continue;
             String pkg = ri.activityInfo.packageName;
             if (pkg.equals(getPackageName()) || unique.containsKey(pkg)) continue;
-            CharSequence label = ri.loadLabel(getPackageManager());
-            Drawable icon = ri.activityInfo.loadIcon(getPackageManager());
-            unique.put(pkg, new App(pkg, label == null ? pkg : label.toString(), icon));
-        }
-        for (String pkg : Auto.mappings(this).keySet()) {
-            unique.putIfAbsent(pkg, new App(pkg, pkg, null));
+            try {
+                CharSequence label = ri.loadLabel(pm);
+                Drawable icon = ri.activityInfo.loadIcon(pm);
+                unique.put(pkg, new App(pkg, label == null ? pkg : label.toString(), icon));
+            } catch (RuntimeException unavailable) {
+                unique.put(pkg, new App(pkg, pkg, null));
+            }
         }
         List<App> list = new ArrayList<>(unique.values());
         java.text.Collator order = java.text.Collator.getInstance();

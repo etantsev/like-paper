@@ -111,7 +111,17 @@
     <string name="shizuku_wait">Ожидаем ответ Shizuku…</string>
     <string name="shizuku_unavailable">Не удалось открыть Shizuku или браузер.</string>
     <string name="gray_title">Автоматический Ч/Б</string>
-    <string name="gray_granted_message">Доступ уже выдан. Для отзыва сначала выключите режим чтения. Команда отзыва для ADB shell:</string>
+    <string name="gray_granted_message">Доступ выдан. Для отзыва запустите Shizuku и вернитесь сюда. Другой вариант: сначала нажмите «Восстановить цвета». Если восстановление прошло без ошибок, выполните команду в ADB shell:</string>
+    <string name="restore_colors">Восстановить цвета</string>
+    <string name="restore_desc">Отключить автоматический Ч/Б и вернуть сохранённую цветокоррекцию</string>
+    <string name="restore_confirm">Отключить автоматический Ч/Б? Если ещё действует Ч/Б от like-paper, приложение вернёт прежние настройки цветокоррекции Android. Если вы выбрали другую коррекцию, она сохранится.</string>
+    <string name="restore_done">Автоматический Ч/Б отключён. Действуют ваши настройки цветокоррекции.</string>
+    <string name="restore_missing">Автоматический Ч/Б отключён. Сохранённых настроек нет, поэтому приложение не меняло цветокоррекцию Android. Откройте её для ручной настройки.</string>
+    <string name="restore_failed">Не удалось завершить восстановление. Проверьте цветокоррекцию в специальных возможностях и повторите с системным разрешением. Пока не отзывайте его.</string>
+    <string name="revoke">Отозвать доступ</string>
+    <string name="revoke_confirm">Отключить автоматический Ч/Б, вернуть сохранённую цветокоррекцию и отозвать WRITE_SECURE_SETTINGS через Shizuku? Даже при отказе Shizuku автоматический Ч/Б останется выключенным. Android может закрыть like-paper. Откройте приложение снова, чтобы проверить доступ. Разрешение в самом Shizuku отзывается отдельно.</string>
+    <string name="revoke_done">Системное разрешение отозвано.</string>
+    <string name="revoke_failed">Не удалось подтвердить отзыв. Проверьте доступ и повторите через Shizuku.</string>
     <string name="copy">Скопировать</string>
     <string name="developer_options">Для разработчиков</string>
 
