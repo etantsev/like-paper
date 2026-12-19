@@ -2,7 +2,7 @@
 
 Бумажная текстура поверх читалок, браузеров и других приложений на Android 12 и новее. Настройте зернистость и оттенок бумаги один раз или выберите отдельный профиль для каждого приложения. Для самой текстуры не нужны root, Shizuku или доступ в интернет.
 
-**[Скачать APK 1.1.1](https://git.tantsev.ru/etantsev/like-paper/releases/download/v1.1.1/like-paper-1.1.1.apk)** · [Что изменилось в 1.1.1](https://git.tantsev.ru/etantsev/like-paper/releases/tag/v1.1.1) · [Последний выпуск](https://git.tantsev.ru/etantsev/like-paper/releases/latest) · [Лицензия MIT](LICENSE)
+**[Скачать APK 1.1.2](https://git.tantsev.ru/etantsev/like-paper/releases/download/v1.1.2/like-paper-1.1.2.apk)** · [Что изменилось в 1.1.2](https://git.tantsev.ru/etantsev/like-paper/releases/tag/v1.1.2) · [Последний выпуск](https://git.tantsev.ru/etantsev/like-paper/releases/latest) · [Лицензия MIT](LICENSE)
 
 ![Страница в Chrome на Vivo X300: слева без текстуры, справа с профилем «Классика»](docs/device-comparison.png)
 
@@ -76,18 +76,18 @@ adb shell pm revoke ru.tantsev.likepaper android.permission.WRITE_SECURE_SETTING
 
 Для чтения используется служба с уведомлением, для автопрофилей — отдельная служба. Доступ к статистике использования нужен только для автопрофилей, а Shizuku или ADB — только для настройки автоматического Ч/Б. Для восстановления чтения после перезагрузки приложение получает системное событие загрузки.
 
-## Проверка выпуска 1.1.1
+## Проверка выпуска 1.1.2
 
-Пакет: `ru.tantsev.likepaper` · `versionCode 12` · `minSdk 31` · `targetSdk 35`.
+Пакет: `ru.tantsev.likepaper` · `versionCode 13` · `minSdk 31` · `targetSdk 35`.
 
 | SHA-256 | Значение |
 | --- | --- |
-| Опубликованный APK 1.1.1 | `d5005d8b7e6649894ded3b2f89fc3e24a24ac8848aa1c5f6d990c341a4302593` |
+| Опубликованный APK 1.1.2 | `0db42be935ceca608782bbdb416cf608a6a50ae49b48b32ab65ec29f9b77bdff` |
 | Сертификат Eduard Tantsev | `ff29d0b8c6c8a12385b6a9418907d758dc7c1782e77a32de132bfa267e565e35` |
 
 ```bash
-sha256sum like-paper-1.1.1.apk
-apksigner verify --print-certs like-paper-1.1.1.apk
+sha256sum like-paper-1.1.2.apk
+apksigner verify --print-certs like-paper-1.1.2.apk
 ```
 
 Первая команда проверяет конкретный файл. Во второй сравните строку `Signer #1 certificate SHA-256 digest` с отпечатком сертификата в таблице. `apksigner` входит в Android SDK Build Tools.
@@ -106,6 +106,6 @@ bash build.sh debug
 
 ## Лицензия
 
-Собственный код like-paper распространяется под [MIT](LICENSE) © 2026 Eduard Tantsev. Текст лицензии включён в APK. В выпуске 1.1.1 нет встроенных сторонних библиотек. Права на внешние приложения и материалы, видимые на снимках экрана, принадлежат их правообладателям.
+Собственный код like-paper распространяется под [MIT](LICENSE) © 2026 Eduard Tantsev. Текст лицензии включён в APK. В выпуске 1.1.2 нет встроенных сторонних библиотек. Права на внешние приложения и материалы, видимые на снимках экрана, принадлежат их правообладателям.
 
 [Сведения о сторонних компонентах предыдущих версий](THIRD_PARTY_NOTICES.md) · [Результаты проверок и ограничения](AUDIT.md)

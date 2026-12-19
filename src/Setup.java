@@ -47,13 +47,18 @@ final class Setup {
             .setPositiveButton(R.string.open, (d, w) -> open(new Intent("android.settings.COLOR_CORRECTION_SETTINGS"), Settings.ACTION_ACCESSIBILITY_SETTINGS))
             .setNegativeButton(R.string.back, null).show()).setText(R.string.gray_manual_desc);
         mono = app.option(app.getString(R.string.gray_auto), this::grayscale);
+        grayscaleSwitch();
+        app.option(app.getString(R.string.restore_colors), this::restoreColors).setText(R.string.restore_desc);
+    }
+
+    void grayscaleSwitch() {
+        SharedPreferences prefs = app.getSharedPreferences("paper", 0);
         automatic = app.setting(app.getString(R.string.gray_auto_toggle), prefs.getBoolean("mono", false), (b, on) -> {
             if (syncing) return;
             if (on && !Mono.allowed(app)) { b.setChecked(false); grayscale(); return; }
             prefs.edit().putBoolean("mono", on).apply();
             if (Paper.active != null) Mono.apply(app, on);
         });
-        app.option(app.getString(R.string.restore_colors), this::restoreColors).setText(R.string.restore_desc);
     }
 
     private void restoreColors() {
@@ -75,13 +80,17 @@ final class Setup {
             .putExtra(Settings.EXTRA_APP_PACKAGE, app.getPackageName()), Settings.ACTION_SETTINGS);
     }
 
+    void refreshGrayscaleSwitch() {
+        automatic.setEnabled(!ShizukuBridge.revoking());
+        syncing = true;
+        automatic.setChecked(Mono.allowed(app) && app.getSharedPreferences("paper", 0).getBoolean("mono", false));
+        syncing = false;
+    }
+
     void refresh() {
         startup.setText(Boot.status(app));
         automatic.setVisibility(Mono.allowed(app) ? android.view.View.VISIBLE : android.view.View.GONE);
-        automatic.setEnabled(!ShizukuBridge.revoking());
-        syncing = true;
-        automatic.setChecked(app.getSharedPreferences("paper", 0).getBoolean("mono", false));
-        syncing = false;
+        refreshGrayscaleSwitch();
         mono.setText(Mono.allowed(app) ? R.string.gray_auto_granted : R.string.gray_auto_not_granted);
         notifications.setText(app.getSystemService(NotificationManager.class).areNotificationsEnabled() ?
             R.string.notifications_on : R.string.notifications_off);

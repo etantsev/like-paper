@@ -265,6 +265,7 @@ public class Main extends Activity {
         add(body, heading(getString(R.string.reading_mode), 32), 2);
         profilesRow();
         sample();
+        setup.grayscaleSwitch();
         timerRow();
         action = button("", true, () -> {
             if (Paper.active != null) Paper.disable(this);
@@ -429,6 +430,7 @@ public class Main extends Activity {
             status.setText(R.string.access_needed);
         } else if (screen == HOME) {
             if (shownProfile != Profiles.selected(this)) { show(HOME); return; }
+            setup.refreshGrayscaleSwitch();
             boolean on = Paper.active != null;
             status.setText(on ? getString(R.string.status_on) : getString(R.string.status_off));
             action.setText(on ? getString(R.string.disable_reading) : allowed() ? getString(R.string.enable_reading) : getString(R.string.status_needs_access));
