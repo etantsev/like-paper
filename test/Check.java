@@ -3,10 +3,34 @@ package ru.tantsev.likepaper;
 import java.util.Arrays;
 
 public class Check {
+    private static void surfaces() {
+        assert new Profiles(24, 1, 0, 0, 0, -1).surface == Surface.ORIGINAL;
+        assert new Profiles(24, 1, 0, 0, 0, Surface.COUNT).surface == Surface.ORIGINAL;
+        int[] tint = Grain.pixels(37, 65, new Profiles(0, 2, 20, 40, 0xffeeddcc));
+        for (int size = 1; size <= Grain.MAX_SIZE; size++) {
+            java.util.Set<Integer> hashes = new java.util.HashSet<>();
+            for (int type = 0; type < Surface.COUNT; type++) {
+                Profiles p = new Profiles(24, size, 0, 0, 0, type);
+                int[] image = Grain.pixels(103, 77, p);
+                assert hashes.add(Arrays.hashCode(image)) : "duplicate surface " + type;
+                assert Arrays.equals(image, Grain.pixels(103, 77, p.copy()));
+                assert Arrays.equals(tint, Grain.pixels(37, 65, new Profiles(0, size, 20, 40, 0xffeeddcc, type)));
+                assert !Grain.render(103, 77, p, .8f, (y, rows, data) -> false);
+                for (int i = 0; i < image.length; i++) {
+                    assert image[i] >>> 24 == 24;
+                    if (type != Surface.ORIGINAL)
+                        assert (image[i] & 255) == Surface.sample(type, i % 103, i / 103, size);
+                }
+            }
+        }
+    }
+
     public static void main(String[] args) {
+        surfaces();
         int w = 1216, h = 2640;
         for (int i = 0; i < Profiles.COUNT; i++) {
             Profiles p = Profiles.preset(i);
+            assert p.surface == Surface.ORIGINAL;
             if (p.grain < 0 || p.grain > Grain.MAX_GRAIN) throw new AssertionError("grain preset " + i);
             if (p.size < Grain.MIN_SIZE || p.size > Grain.MAX_SIZE) throw new AssertionError("size preset " + i);
             if (p.warmth < 0 || p.warmth > 100) throw new AssertionError("warmth preset " + i);

@@ -26,7 +26,7 @@ public class Main extends Activity {
     private ScrollView scroll;
     private int screen;
     private boolean fromHome, attempted;
-    private Texture preview;
+    private Texture preview, editorPreview;
     private TextView value, status, action, desc, timerStatus;
     private int shownProfile = -1;
     private final Handler ticker = new Handler(Looper.getMainLooper());
@@ -365,7 +365,7 @@ public class Main extends Activity {
                 int id = Profiles.selected(Main.this);
                 Profiles p = Profiles.get(Main.this, id);
                 if (n == p.grain) return;
-                new Profiles(n, p.size, p.warmth, p.tint, p.color).save(Main.this, id);
+                new Profiles(n, p.size, p.warmth, p.tint, p.color, p.surface).save(Main.this, id);
                 if (Paper.active != null) Paper.active.applyProfile(id);
                 updateSample();
             }
@@ -380,8 +380,9 @@ public class Main extends Activity {
         if (preview == null) return;
         Profiles p = Profiles.get(this, Profiles.selected(this));
         if (value != null) value.setText(getString(R.string.grain_value, p.grain, Grain.MAX_GRAIN));
-        preview.apply(p);
-        preview.setAlpha(Paper.active == null ? 1f : 0f);
+        Texture sample = editorPreview != null ? editorPreview : preview;
+        sample.setVisibility(Paper.active == null ? View.VISIBLE : View.GONE);
+        if (Paper.active == null) sample.apply(p);
     }
 
     private void timerRow() {
@@ -508,10 +509,29 @@ public class Main extends Activity {
     private void editPaper() {
         final int id = Profiles.selected(this);
         final Profiles start = Profiles.get(this, id);
-        final int[] v = { start.grain, start.size, start.warmth, start.tint, start.color };
+        final int[] v = { start.grain, start.size, start.warmth, start.tint, start.color, start.surface };
 
         LinearLayout col = column();
         col.setPadding(dp(22), dp(8), dp(22), 0);
+
+        FrameLayout sample = new FrameLayout(this);
+        sample.setBackground(shape(color(R.color.page), 12));
+        sample.setClipToOutline(true);
+        TextView excerpt = text(getString(R.string.excerpt), 17, color(R.color.pageInk));
+        excerpt.setTypeface(Typeface.SERIF);
+        excerpt.setMaxLines(3);
+        excerpt.setPadding(dp(14), dp(12), dp(14), dp(12));
+        sample.addView(excerpt, -1, -2);
+        editorPreview = new Texture(this);
+        sample.addView(editorPreview, -1, -1);
+        updateSample();
+        add(col, sample, 4);
+        String[] surfaces = getResources().getStringArray(R.array.surfaces);
+        Button surface = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        surface.setAllCaps(false);
+        surface.setTextColor(color(R.color.accent));
+        surface.setText(getString(R.string.surface_value, surfaces[start.surface]));
+        add(col, surface, 6);
 
         final TextView grainLabel = text(getString(R.string.grain_value, v[0], Grain.MAX_GRAIN), 15, color(R.color.ink));
         add(col, grainLabel, 6);
@@ -552,10 +572,20 @@ public class Main extends Activity {
         add(col, hex, 2);
 
         final Runnable persist = () -> {
-            new Profiles(v[0], v[1], v[2], v[3], v[4]).save(this, id);
+            Profiles p = new Profiles(v[0], v[1], v[2], v[3], v[4], v[5]);
+            p.save(this, id);
             if (Paper.active != null) Paper.active.applyProfile(id);
-            if (preview != null) preview.apply(Profiles.get(this, id));
+            else updateSample();
         };
+
+        clickable(surface, color(R.color.accentSoft), () -> new AlertDialog.Builder(this)
+            .setTitle(R.string.surface_title)
+            .setSingleChoiceItems(surfaces, v[5], (picker, which) -> {
+                picker.dismiss();
+                v[5] = which;
+                surface.setText(getString(R.string.surface_value, surfaces[which]));
+                persist.run();
+            }).setNegativeButton(android.R.string.cancel, null).show());
 
         grainSlider.setOnSeekBarChangeListener(slide(n -> {
             v[0] = n;
@@ -597,21 +627,11 @@ public class Main extends Activity {
             .setPositiveButton(R.string.close, null)
             .setNeutralButton(R.string.reset, (d, w) -> {
                 Profiles.reset(this, id);
-                Profiles np = Profiles.get(this, id);
-                v[0] = np.grain; v[1] = np.size; v[2] = np.warmth; v[3] = np.tint; v[4] = np.color;
-                grainSlider.setProgress(v[0]);
-                sizeSlider.setProgress(v[1] - Grain.MIN_SIZE);
-                warmthSlider.setProgress(v[2]);
-                tintSlider.setProgress(v[3]);
-                grainLabel.setText(getString(R.string.grain_value, v[0], Grain.MAX_GRAIN));
-                sizeLabel.setText(getString(R.string.grain_size, v[1]));
-                warmthLabel.setText(getString(R.string.warmth, v[2]));
-                tintLabel.setText(getString(R.string.tint, v[3]));
-                hex.setText(String.format(Locale.US, "#%06X", v[4] & 0xffffff));
-                persist.run();
+                if (Paper.active != null) Paper.active.applyProfile(id);
             })
             .create();
         dialog.setOnDismissListener(d -> {
+            editorPreview = null;
             if (!isFinishing() && visible == this) show(screen);
         });
         dialog.show();

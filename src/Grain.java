@@ -7,7 +7,7 @@ import java.util.Random;
  *
  * The overlay is one ARGB bitmap. Per-pixel alpha carries the grain strength
  * (grain / 255, grain in 0..64, the same scale as the earlier overlay alpha),
- * and the tint color is composited underneath the noise. Grain size > 1 uses
+ * and the tint color is composited underneath the noise. The original surface uses
  * bilinear interpolation of a coarse random lattice so the clumps are smooth
  * instead of blocky. Output is deterministic for a given profile and size.
  */
@@ -57,14 +57,20 @@ final class Grain {
         int stride = width / size + 2;
         Random random = new Random(0x9E3779B97F4A7C15L ^ (size * 0x10001L));
         byte[] top = new byte[stride], bottom = new byte[stride];
-        if (ga != 0) fill(random, bottom);
+        boolean original = profile.surface == Surface.ORIGINAL;
+        if (ga != 0 && original) fill(random, bottom);
         int block = Math.min(32, height);
         int[] data = new int[Math.multiplyExact(width, block)];
         int opacity = Math.min(255, Math.round((ta + ga * (255 - ta) / 255) / alpha)) << 24;
         if (ga == 0) java.util.Arrays.fill(data, opacity == 0 ? 0 : opacity | (color & 0xffffff));
         for (int y = 0; y < height; y++) {
             int fy = y % size, offset = (y % block) * width;
-            if (ga != 0) {
+            if (ga != 0 && !original) {
+                for (int x = 0; x < width; x++) {
+                    int n = Surface.sample(profile.surface, x, y, size);
+                    data[offset + x] = opacity | (blend(n, ga, tr, tg, tb, ta) & 0xffffff);
+                }
+            } else if (ga != 0) {
                 if (fy == 0) {
                     byte[] tmp = top; top = bottom; bottom = tmp;
                     fill(random, bottom);

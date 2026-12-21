@@ -13,16 +13,22 @@ final class Profiles {
     final int warmth;  // 0..100
     final int tint;    // 0..100, color tint intensity
     final int color;   // ARGB
+    final int surface;
 
     Profiles(int grain, int size, int warmth, int tint, int color) {
+        this(grain, size, warmth, tint, color, Surface.ORIGINAL);
+    }
+
+    Profiles(int grain, int size, int warmth, int tint, int color, int surface) {
         this.grain = grain;
         this.size = size;
         this.warmth = warmth;
         this.tint = tint;
         this.color = color;
+        this.surface = surface >= 0 && surface < Surface.COUNT ? surface : Surface.ORIGINAL;
     }
 
-    Profiles copy() { return new Profiles(grain, size, warmth, tint, color); }
+    Profiles copy() { return new Profiles(grain, size, warmth, tint, color, surface); }
 
     /** Warmth shifts the tint color toward warm amber without changing the user's color pick. */
     int effectiveColor() {
@@ -91,7 +97,8 @@ final class Profiles {
             clampInt(p.getInt(key + "_size", d.size), Grain.MIN_SIZE, Grain.MAX_SIZE),
             clampInt(p.getInt(key + "_warmth", d.warmth), 0, 100),
             clampInt(p.getInt(key + "_tint", d.tint), 0, Grain.MAX_TINT),
-            p.getInt(key + "_color", d.color));
+            p.getInt(key + "_color", d.color),
+            p.getInt(key + "_surface", d.surface));
     }
 
     void save(Context c, int id) {
@@ -103,6 +110,7 @@ final class Profiles {
         e.putInt(key + "_warmth", clampInt(warmth, 0, 100));
         e.putInt(key + "_tint", clampInt(tint, 0, Grain.MAX_TINT));
         e.putInt(key + "_color", 0xff000000 | (color & 0xffffff));
+        e.putInt(key + "_surface", surface);
         e.apply();
     }
 
@@ -111,7 +119,7 @@ final class Profiles {
         SharedPreferences.Editor e = prefs(c).edit();
         String key = "profile_" + id;
         e.remove(key + "_grain").remove(key + "_size").remove(key + "_warmth")
-         .remove(key + "_tint").remove(key + "_color").apply();
+         .remove(key + "_tint").remove(key + "_color").remove(key + "_surface").apply();
     }
 
     private static int clamp(int v) { return clampInt(v, 0, COUNT - 1); }

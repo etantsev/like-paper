@@ -25,7 +25,7 @@ final class Texture extends View {
 
     private static boolean same(Profiles a, Profiles b) {
         return a.grain == b.grain && a.size == b.size && a.warmth == b.warmth
-            && a.tint == b.tint && a.color == b.color;
+            && a.tint == b.tint && a.color == b.color && a.surface == b.surface;
     }
 
     private void request() {

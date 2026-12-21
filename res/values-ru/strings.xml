@@ -47,6 +47,17 @@
     <string name="timer_minutes">%d мин</string>
     <string name="timer_remaining">Осталось %s</string>
     <string name="editor_title">Бумага · %s</string>
+    <string name="surface_title">Фактура бумаги</string>
+    <string name="surface_value">Фактура: %s  ›</string>
+    <string-array name="surfaces">
+        <item>Исходная</item>
+        <item>Офсетная</item>
+        <item>Книжная</item>
+        <item>Газетная</item>
+        <item>Акварельная</item>
+        <item>E-Ink</item>
+        <item>Матовая плёнка</item>
+    </string-array>
     <string name="grain_value">Зернистость · %1$d / %2$d</string>
     <string name="grain_size">Размер зерна · %d</string>
     <string name="warmth">Теплота · %d</string>

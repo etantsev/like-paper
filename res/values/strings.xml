@@ -47,6 +47,17 @@
     <string name="timer_minutes">%d min</string>
     <string name="timer_remaining">Stops in %s</string>
     <string name="editor_title">Paper · %s</string>
+    <string name="surface_title">Paper texture</string>
+    <string name="surface_value">Texture: %s  ›</string>
+    <string-array name="surfaces">
+        <item>Original</item>
+        <item>Offset</item>
+        <item>Book paper</item>
+        <item>Newsprint</item>
+        <item>Watercolor</item>
+        <item>E-Ink</item>
+        <item>Matte film</item>
+    </string-array>
     <string name="grain_value">Grain · %1$d / %2$d</string>
     <string name="grain_size">Grain size · %d</string>
     <string name="warmth">Warmth · %d</string>
